@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Astro Hop</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: #070b14;
+      color: #eef4ff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .hud {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #0e1629;
+      border-bottom: 1px solid #1f2e4d;
+      font-size: 14px;
+    }
+    .chars { display: flex; gap: 6px; }
+    .chars button {
+      background: #17233d;
+      color: #dce7ff;
+      border: 1px solid #2b3f6b;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chars button.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+    .stats { display: flex; gap: 12px; font-weight: 700; }
+    canvas {
+      width: 100%;
+      max-width: 540px;
+      height: 68vh;
+      max-height: 620px;
+      display: block;
+      background: #060912;
+    }
+    .controls {
+      width: 100%;
+      max-width: 540px;
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+    }
+    #jumpBtn {
+      flex: 1;
+      padding: 14px;
+      font-size: 18px;
+      font-weight: 700;
+      border: 0;
+      border-radius: 12px;
+      background: #38bdf8;
+      color: #04121d;
+      cursor: pointer;
+    }
+    #restartBtn {
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      background: #111827;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="chars" id="charPicker">
+      <button data-char="astro" class="active">رائد</button>
+      <button data-char="bot">روبوت</button>
+      <button data-char="orb">كرة</button>
+    </div>
+    <div class="stats">
+      <span>النقاط: <span id="score">0</span></span>
+      <span>الأفضل: <span id="best">0</span></span>
+    </div>
+  </div>
+
+  <canvas id="game" width="540" height="620"></canvas>
+
+  <div class="controls">
+    <button id="jumpBtn">نط</button>
+    <button id="restartBtn">إعادة</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const bestEl = document.getElementById('best');
+    const jumpBtn = document.getElementById('jumpBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const charButtons = [...document.querySelectorAll('#charPicker button')];
+
+    const groundY = canvas.height - 70;
+    let charType = 'astro';
+    let best = Number(localStorage.getItem('astro_best') || 0);
+    bestEl.textContent = best;
+
+    const stars = Array.from({ length: 55 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * (groundY - 20),
+      r: Math.random() * 1.8 + 0.6,
+      s: Math.random() * 1.2 + 0.4
+    }));
+
+    let player, obstacles, score, speed, spawnTimer, gameOver;
+
+    function resetGame() {
+      player = { x: 90, y: groundY - 44, w: 36, h: 44, vy: 0, jumps: 0 };
+      obstacles = [];
+      score = 0;
+      speed = 4.6;
+      spawnTimer = 55;
+      gameOver = false;
+      scoreEl.textContent = '0';
+    }
+
+    function jump() {
+      if (gameOver) {
+        resetGame();
+        return;
+      }
+      if (player.jumps < 2) {
+        player.vy = -12.8;
+        player.jumps++;
+      }
+    }
+
+    charButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        charType = btn.dataset.char;
+        charButtons.forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+    canvas.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+    restartBtn.addEventListener('click', resetGame);
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        jump();
+      }
+    });
+
+    function drawPlayer() {
+      const { x, y, w, h } = player;
+      if (
