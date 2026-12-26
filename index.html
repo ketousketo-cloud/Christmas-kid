@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Astro Hop — أسترو هوب</title>
+  <style>
+    :root { --bg:#070b18; --panel:#101830; --text:#eef3ff; --muted:#9fb0d6; --accent:#46d6ff; --gold:#ffd166; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; background:var(--panel); border-bottom:1px solid rgba(255,255,255,.08); }
+    .brand { font-weight:800; letter-spacing:.3px; }
+    .controls { display:flex; gap:6px; flex-wrap:wrap; }
+    button { background:#1a264a; color:var(--text); border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:7px 12px; font-weight:700; cursor:pointer; }
+    button.active { background:var(--accent); color:#061020; border-color:transparent; }
+    main { position:relative; flex:1; display:flex; align-items:center; justify-content:center; }
+    canvas { width:100%; height:100%; display:block; touch-action:manipulation; }
+    .hud { position:absolute; top:12px; inset-inline:14px; display:flex; justify-content:space-between; pointer-events:none; font-weight:800; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+    .jump-bar { padding:10px 14px; background:var(--panel); border-top:1px solid rgba(255,255,255,.08); display:flex; gap:10px; }
+    .jump-btn { flex:1; padding:14px; font-size:18px; background:linear-gradient(135deg,#38bdf8,#2563eb); color:#fff; border:none; border-radius:14px; }
+    .overlay { position:fixed; inset:0; background:rgba(5,9,20,.78); display:none; align-items:center; justify-content:center; padding:16px; z-index:20; }
+    .overlay.show { display:flex; }
+    .card { width:min(460px,100%); background:var(--panel); border:1px solid rgba(255,255,255,.14); border-radius:18px; padding:18px; }
+    .char-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+    .char-item { padding:10px; border-radius:12px; background:#162242; border:1px solid rgba(255,255,255,.1); text-align:start; }
+    .char-item.selected { border-color:var(--gold); box-shadow:0 0 0 1px var(--gold); }
+    .row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+    input { width:100%; padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,.16); background:#0c1326; color:#fff; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" id="titleText">Astro Hop</div>
+    <div class="controls">
+      <button id="tabPlay" class="active">Play</button>
+      <button id="tabChars">Characters</button>
+      <button id="tabProfile">Profile</button>
+      <button id="langBtn">AR</button>
+    </div>
+  </header>
+
+  <main>
+    <canvas id="game"></canvas>
+    <div class="hud">
+      <div><span id="lblScore">Score</span>: <span id="scoreVal">0</span></div>
+      <div><span id="lblCoins">Coins</span>: <span id="coinsVal">0</span></div>
+      <div><span id="lblSpeed">Speed</span>: <span id="speedVal">1.0x</span></div>
+    </div>
+  </main>
+
+  <div class="jump-bar">
+    <button class="jump-btn" id="jumpBtn">JUMP</button>
+    <button id="pauseBtn">❚❚</button>
+  </div>
+
+  <div class="overlay show" id="startOverlay">
+    <div class="card">
+      <h2 id="startTitle" style="margin:0 0 6px">Astro Hop</h2>
+      <p id="startDesc" style="margin:0 0 14px;color:var(--muted)">Jump over space obstacles and collect coins (~100 pts/min).</p>
+      <button id="startBtn" class="jump-btn" style="width:100%">Start</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="charsOverlay">
+    <div class="card">
+      <h3 id="charsTitle" style="margin:0">Characters</h3>
+      <div class="char-grid" id="charGrid"></div>
+      <button id="closeChars" style="width:100%">Done</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="profileOverlay">
+    <div class="card">
+      <h3 id="profileTitle" style="margin:0 0 8px">Profile</h3>
+      <label id="lblName">Player Name</label>
+      <input id="nameInput" maxlength="20" />
+      <div class="row"><span id="lblHigh">High Score</span><strong id="highVal">0</strong></div>
+      <div class="row"><span id="lblTotalCoins">Total Coins</span><strong id="totalCoinsVal">0</strong></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button id="resetBtn" style="flex:1;background:#4c1d24">Reset</button>
+        <button id="closeProfile" style="flex:1">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHARS = [
+      { id: 'toktok', nameAr: 'سواق التوك توك', nameEn: 'سواق التوك توك', color: '#f59e0b', accent: '#111827' },
+      { id: 'elf', nameAr: 'Elf Runner', nameEn: 'Elf Runner', color: '#22c55e', accent: '#ef4444' },
+      { id: 'snowbot', nameAr: 'Snowbot', nameEn: 'Snowbot', color: '#e2e8f0', accent: '#38bdf8' },
+      { id: 'ginger', nameAr: 'Ginger Kid', nameEn: 'Ginger Kid', color: '#b45309', accent: '#fda4af' },
+      { id: 'santa', nameAr: 'Astro Santa', nameEn: 'Astro Santa', color: '#ef4444', accent: '#ffffff' },
+      { id: 'reindeer', nameAr: 'Reindeer Cub', nameEn: 'Reindeer Cub', color: '#92400e', accent: '#fde68a' },
+      { id: 'star', nameAr: 'Star Kid', nameEn: 'Star Kid', color: '#a855f7', accent: '#facc15' }
+    ];
+
+    const state = JSON.parse(localStorage.getItem('astro_hop_save') || '{}');
+    const save = {
+      lang: state.lang === 'en' ? 'en' : 'ar',
+      charId: state.charId || 'toktok',
+      name: state.name || 'Player',
+      highScore: state.highScore || 0,
+      totalCoins: state.totalCoins || 0
+    };
+    const persist = () => localStorage.setItem('astro_hop_save', JSON.stringify(save));
+
+    const I18N = {
+      ar: { title:'أسترو هوب', play:'لعب', chars:'الشخصيات', profile:'الملف', score:'النقاط', coins:'العملات', speed:'السرعة', jump:'نط', startTitle:'أسترو هوب', startDesc:'انط فوق العواقب واجمع العملات (~100 نقطة/دقيقة).', start:'ابدأ اللعب', name:'الاسم', high:'أعلى نقاط', totalCoins:'إجمالي العملات', reset:'تصفير', close:'إغلاق', done:'تم' },
+      en: { title:'Astro Hop', play:'Play', chars:'Characters', profile:'Profile', score:'Score', coins:'Coins', speed:'Speed', jump:'JUMP', startTitle:'Astro Hop', startDesc:'Jump over obstacles and collect coins (~100 pts/min).', start:'Start', name:'Player Name', high:'High Score', totalCoins:'Total Coins', reset:'Reset', close:'Close', done:'Done' }
+    };
+
+    function applyLang() {
+      const t = I18N[save.lang];
+      document.documentElement.lang = save.lang;
+      document.documentElement.dir = save.lang === 'ar' ? 'rtl' : 'ltr';
+      titleText.textContent = t.title;
+      tabPlay.textContent = t.play;
+      tabChars.textContent = t.chars;
+      tabProfile.textContent = t.profile;
+      lblScore.textContent = t.score;
+      lblCoins.textContent = t.coins;
+      lblSpeed.textContent = t.speed;
+      jumpBtn.textContent = t.jump;
+      startTitle.textContent = t.startTitle;
+      startDesc.textContent = t.startDesc;
+      startBtn.textContent = t.start;
+      charsTitle.textContent = t.chars;
+      profileTitle.textContent = t.profile;
+      lblName.textContent = t.name;
+      lblHigh.textContent = t.high;
+      lblTotalCoins.textContent = t.totalCoins;
+      resetBtn.textContent = t.reset;
+      closeProfile.textContent = t.close;
+      closeChars.textContent = t.done;
+      langBtn.textContent = save.lang === 'ar' ? 'EN' : 'AR';
+      renderChars();
+    }
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    let W = 800, H = 400, groundY = 330, dpr = 1;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      groundY = Math.floor(H * 0.82);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const stars = Array.from({ length: 45 }, () => ({ x: Math.random(), y: Math.random() * 0.72, r: 1 + Math.random() * 2, s: 0.2 + Math.random() * 0.5 }));
+    let running = false, paused = false, score = 0, coins = 0, speed = 220;
+    let player = { x: 90, y: groundY, vy: 0, w: 38, h: 48, grounded: true };
+    let obstacles = [], coinList = [], spawnTimer = 0, lastTime = 0;
+
+    function resetRun() {
+      score = 0; coins = 0; speed = 210;
+      obstacles = []; coinList = []; spawnTimer = 0.8;
+      player.y = groundY; player.vy = 0; player.grounded = true;
+    }
+
+    function jump() {
+      if (!running) return;
+      if (player.grounded) {
+        player.vy = -610;
+        player.grounded = false;
+      }
+    }
+
+    function hideOverlays() {
+      startOverlay.classList.remove('show');
+      charsOverlay.classList.remove('show');
+      profileOverlay.classList.remove('show');
+    }
+
+    function setTab(tab) {
+      [tabPlay, tabChars, tabProfile].forEach(b => b.classList.remove('active'));
+      hideOverlays();
+      if (tab === 'play') {
+        tabPlay.classList.add('active');
+        if (!running) startOverlay.classList.add('show');
+      } else if (tab === 'chars') {
+        tabChars.classList.add('active');
+        paused = true;
+        charsOverlay.classList.add('show');
+      } else {
+        tabProfile.classList.add('active');
+        paused = true;
+        nameInput.value = save.name;
+        highVal.textContent = Math.floor(save.highScore);
+        totalCoinsVal.textContent = save.totalCoins;
+        profileOverlay.classList.add('show');
+      }
+    }
+
+    function renderChars() {
+      charGrid.innerHTML = '';
+      CHARS.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'char-item' + (save.charId === c.id ? ' selected' : '');
+        btn.innerHTML = `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${c.color};margin-inline-end:6px"></span>${save.lang === 'ar' ? c.nameAr : c.nameEn}`;
+        btn.onclick = () => { save.charId = c.id; persist(); renderChars(); };
+        charGrid.appendChild(btn);
+      });
+    }
+
+    startBtn.onclick = () => { resetRun(); running = true; paused = false; hideOverlays(); };
+    closeChars.onclick = () => { paused = false; setTab('play'); };
+    closeProfile.onclick = () => { save.name = nameInput.value.trim() || 'Player'; persist(); paused = false; setTab('play'); };
+    resetBtn.onclick = () => { save.highScore = 0; save.totalCoins = 0; persist(); highVal.textContent = 0; totalCoinsVal.textContent = 0; };
+    tabPlay.onclick = () => setTab('play');
+    tabChars.onclick = () => setTab('chars');
+    tabProfile.onclick = () => setTab('profile');
+    langBtn.onclick = () => { save.lang = save.lang === 'ar' ? 'en' : 'ar'; persist(); applyLang(); };
+    jumpBtn.onclick = jump;
+    canvas.addEventListener('pointerdown', jump);
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); }
+      if (e.code === 'KeyP' || e.code === 'Escape') { paused = !paused; }
+    });
+    pauseBtn.onclick = () => { if (running) paused = !paused; };
+
+    function loop(ts) {
+      const dt = Math.min((ts - lastTime) / 1000 || 0.016, 0.05);
+      lastTime = ts;
+
+      if (running && !paused) {
+        speed = Math.min(460, speed + dt * 5.5);
+        score += (100 / 60) * dt;
+
+        player.vy += 1550 * dt;
+        player.y += player.vy * dt;
+        if (player.y >= groundY) { player.y = groundY; player.vy = 0; player.grounded = true; }
+
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnTimer = 1.15 + Math.random() * 0.95;
+          obstacles.push({ x: W + 30, w: 28 + Math.random() * 16, h: 34 + Math.random() * 18 });
+          if (Math.random() < 0.75) {
+            coinList.push({ x: W + 90, y: groundY - 75 - Math.random() * 45, r: 10 });
+          }
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i];
+          o.x -= speed * dt;
+          if (player.x < o.x + o.w && player.x + player.w > o.x && player.y > groundY - o.h) {
+            running = false;
+            save.highScore = Math.max(save.highScore, Math.floor(score));
+            save.totalCoins += coins;
+            persist();
+            startOverlay.classList.add('show');
+          }
+          if (o.x + o.w < -40) obstacles.splice(i, 1);
+        }
+
+        for (let i = coinList.length - 1; i >= 0; i--) {
+          const c = coinList[i];
+          c.x -= speed * dt;
+          const dx = (player.x + player.w / 2) - c.x;
+          const dy = (player.y - player.h / 2) - c.y;
+          if (dx * dx + dy * dy < 34 * 34) { coins++; coinList.splice(i, 1); continue; }
+          if (c.x < -30) coinList.splice(i, 1);
+        }
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = '#070b18';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#dbeafe';
+      stars.forEach(s => {
+        s.x -= (speed * 0.00012 * s.s) * (running && !paused ? 1 : 0.2);
+        if (s.x < 0) s.x += 1;
+        ctx.fillRect(s.x * W, s.y * H, s.r, s.r);
+      });
+
+      ctx.fillStyle = '#182442';
+      ctx.fillRect(0, groundY, W, H - groundY);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(0, groundY, W, 3);
+
+      const ch = CHARS.find(x => x.id === save.charId) || CHARS[0];
+      ctx.fillStyle = ch.color;
+      ctx.fillRect(player.x, player.y - player.h, player.w, player.h);
+      ctx.fillStyle = ch.accent;
+      ctx.fillRect(player.x + 6, player.y - player.h + 6, player.w - 12, 10);
+
+      ctx.fillStyle = '#fb7185';
+      obstacles.forEach(o => ctx.fillRect(o.x, groundY - o.h, o.w, o.h));
+
+      ctx.fillStyle = '#ffd166';
+      coinList.forEach(c => { ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill(); });
+      ctx.restore();
+
+      scoreVal.textContent = Math.floor(score);
+      coinsVal.textContent = coins;
+      speedVal.textContent = (speed / 210).toFixed(1) + 'x';
+      requestAnimationFrame(loop);
+    }
+
+    applyLang();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
