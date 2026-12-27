@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cosmic Christmas Runner</title>
+  <style>
+    :root {
+      --bg-dark: #061326;
+      --card-bg: rgba(10, 26, 52, 0.88);
+      --card-border: rgba(140, 210, 255, 0.28);
+      --accent: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-red: #ef4444;
+      --accent-green: #22c55e;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    #gameContainer {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    .hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    /* HUD during gameplay */
+    #hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .pill {
+      background: rgba(8, 22, 44, 0.78);
+      border: 1px solid var(--card-border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    .pill.gold { color: var(--accent-gold); }
+
+    .icon-btn {
+      background: rgba(8, 22, 44, 0.85);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* Jump Button */
+    #jumpBtn {
+      position: absolute;
+      bottom: 22px;
+      right: 22px;
+      z-index: 25;
+      width: 110px;
+      height: 76px;
+      border-radius: 22px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.92), rgba(185, 28, 28, 0.92));
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease;
+    }
+    html[dir="rtl"] #jumpBtn {
+      right: auto;
+      left: 22px;
+    }
+    #jumpBtn:active { transform: scale(0.92); }
+
+    /* Overlays & Menus */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 12, 26, 0.58);
+      padding: 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .title {
+      margin: 0 0 6px;
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #e0f2fe, #fde68a, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-play {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      font-size: 18px;
+    }
+    .btn-secondary {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px 10px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--accent-gold);
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .setting-row:last-of-type { border-bottom: none; }
+
+    select, .toggle-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    select option { color: #0f172a; }
+  </style>
+</head>
+<body>
+  <div id="gameContainer">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Gameplay HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-group">
+        <div class="pill"><span id="lblScore">النقاط</span>: <span id="hudScore">0</span></div>
+        <div class="pill gold">🪙 <span id="hudCoins">0</span></div>
+        <div class="pill"><span id="lblLevel">السرعة</span> <span id="hudLevel">1</span></div>
+      </div>
+      <div class="hud-group">
+        <button id="btnPauseHome" class="icon-btn" title="Home">🏠</button>
+      </div>
+    </div>
+
+    <!-- On-Screen Jump Button -->
+    <button id="jumpBtn" class="hidden">قفز ⬆</button>
+
+    <!-- HOME Overlay -->
+    <div id="homeOverlay" class="overlay">
+      <div class="card">
+        <h1 class="title" id="tTitle">Cosmic Christmas</h1>
+        <p class="subtitle" id="tSubtitle">اجرِ فوق الثلج تحت النجوم وتفادى عوائق الكريسمس!</p>
+        <div class="btn-stack">
+          <button id="btnPlay" class="btn btn-play">▶ العب الآن</button>
+          <button id="btnProfile" class="btn btn-secondary">👤 الملف الشخصي</button>
+          <button id="btnSettings" class="btn btn-secondary">⚙️ الإعدادات</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE Overlay -->
+    <div id="profileOverlay" class="overlay hidden">
+      <div class="card">
+        <h2 class="title" id="tProfileTitle">الملف الشخصي</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label" id="lblHighScore">أعلى نقاط</div>
+            <div class="stat-val" id="profHighScore">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lblTotalCoins">إجمالي العملات</div>
+            <div class="stat-val" id="profTotalCoins">0</div>
+          </div>
+        </div>
+        <div class="btn-stack">
+          <button id="btnResetStats" class="btn btn-danger">🗑️ مسح البيانات</button>
+          <button id="btnCloseProfile" class="btn btn-secondary">🏠 رجوع</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS Overlay -->
+    <div id="settingsOverlay" class="overlay hidden">
+      <div class="card">
+        <h2 class="title" id="tSettingsTitle">الإعدادات</h2>
+        <div class="setting-row">
+          <span id="lblLang">اللغة</span>
+          <select id="selLang">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span id="lblSound">الصوت</span>
+          <button id="btnToggleSound" class="toggle-btn">ON</button>
+        </div>
+        <div class="setting-row">
+          <span id="lblSnow">كثافة الثلج</span>
+          <select id="selSnow">
+            <option value="low">خفيف</option>
+            <option value="med">متوسط</option>
+            <option value="high">كثيف</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span id="lblDiff">مستوى السرعة</span>
+          <select id="selDiff">
+            <option value="easy">سهل</option>
+            <option value="normal">عادي</option>
+            <option value="fast">سريع</option>
+          </select>
+        </div>
+        <div class="btn-stack" style="margin-top: 18px;">
+          <button id="btnCloseSettings" class="btn btn-secondary">🏠 رجوع</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER Overlay -->
+    <div id="gameOverOverlay" class="overlay hidden">
+      <div class="card">
+        <h2 class="title" id="tGameOver">انتهت الجولة!</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label" id="lblRunScore">نقاط الجولة</div>
+            <div class="stat-val" id="goScore">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lblRunCoins">العملات</div>
+            <div class="stat-val" id="goCoins">0</div>
+          </div>
+        </div>
+        <div class="btn-stack">
+          <button id="btnRetry" class="btn btn-play">↻ إعادة اللعب</button>
+          <button id="btnGoHome" class="btn btn-secondary">🏠 الرئيسية</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reset Confirm Modal -->
+    <div id="confirmOverlay" class="overlay hidden">
+      <div class="card">
+        <h2 class="title" id="tConfirmTitle">تأكيد المسح</h2>
+        <p class="subtitle" id="tConfirmText">هل أنت متأكد من مسح أعلى النقاط وإجمالي العملات؟</p>
+        <div class="btn-stack">
+          <button id="btnConfirmYes" class="btn btn-danger">نعم، امسح</button>
+          <button id="btnConfirmNo" class="btn btn-secondary">إلغاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      // UI Elements
+      const el = (id) => document.getElementById(id);
+      const hud = el("hud");
+      const jumpBtn = el("jumpBtn");
+      const homeOverlay = el("homeOverlay");
+      const profileOverlay = el("profileOverlay");
+      const settingsOverlay = el("settingsOverlay");
+      const gameOverOverlay = el("gameOverOverlay");
+      const confirmOverlay = el("confirmOverlay");
+
+      // Storage helpers (safe)
+      const STORAGE_KEY = "cosmic_xmas_runner_v2";
+      const defaultData = {
+        highScore: 0,
+        totalCoins: 0,
+        lang: "ar",
+        sound: true,
+        snow: "med",
+        diff: "normal"
+      };
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultData };
+          return { ...defaultData, ...JSON.parse(raw) };
+        } catch (e) {
+          return { ...defaultData };
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      const data = loadData();
+
+      // Translations
+      const i18n = {
+        ar: {
+          dir: "rtl",
+          title: "Cosmic Christmas",
+          subtitle: "اجرِ فوق الثلج تحت النجوم وتفادى عوائق الكريسمس!",
+          play: "▶ العب الآن",
+          profile: "👤 الملف الشخصي",
+          settings: "⚙️ الإعدادات",
+          score: "النقاط",
+          level: "السرعة",
+          jump: "قفز ⬆",
+          profileTitle: "الملف الشخصي",
+          highScore: "أعلى نقاط",
+          totalCoins: "إجمالي العملات",
+          reset: "🗑️ مسح البيانات",
+          back: "🏠 رجوع",
+          settingsTitle: "الإعدادات",
+          lang: "اللغة",
+          sound: "الصوت",
+          snow: "كثافة الثلج",
+          diff: "مستوى السرعة",
+          gameOver: "انتهت الجولة!",
+          runScore: "نقاط الجولة",
+          runCoins: "العملات",
+          retry: "↻ إعادة اللعب",
+          home: "🏠 الرئيسية",
+          confirmTitle: "تأكيد المسح",
+          confirmText: "هل أنت متأكد من مسح أعلى النقاط وإجمالي العملات؟",
+          yes: "نعم، امسح",
+          no: "إلغاء",
+          low: "خفيف",
+          med: "متوسط",
+          high: "كثيف",
+          easy: "سهل",
+          normal: "عادي",
+          fast: "سريع"
+        },
+        en: {
+          dir: "ltr",
+          title: "Cosmic Christmas",
+          subtitle: "Run across snowy hills under the stars & dodge festive obstacles!",
+          play: "▶ Play Now",
+          profile: "👤 Profile",
+          settings: "⚙️ Settings",
+          score: "Score",
+          level: "Speed",
+          jump: "JUMP ⬆",
+          profileTitle: "Player Profile",
+          highScore: "High Score",
+          totalCoins: "Total Coins",
+          reset: "🗑️ Reset Stats",
+          back: "🏠 Back",
+          settingsTitle: "Settings",
+          lang: "Language",
+          sound: "Sound",
+          snow: "Snow Density",
+          diff: "Difficulty",
+          gameOver: "Game Over!",
+          runScore: "Run Score",
+          runCoins: "Coins",
+          retry: "↻ Play Again",
+          home: "🏠 Home",
+          confirmTitle: "Confirm Reset",
+          confirmText: "Are you sure you want to clear your High Score and Total Coins?",
+          yes: "Yes, Reset",
+          no: "Cancel",
+          low: "Low",
+          med: "Medium",
+          high: "High",
+          easy: "Easy",
+          normal: "Normal",
+          fast: "Fast"
+        }
+      };
+
+      function applyLanguage() {
+        const t = i18n[data.lang] || i18n.ar;
+        document.documentElement.lang = data.lang;
+        document.documentElement.dir = t.dir;
+        el("tTitle").textContent = t.title;
+        el("tSubtitle").textContent = t.subtitle;
+        el("btnPlay").textContent = t.play;
+        el("btnProfile").textContent = t.profile;
+        el("btnSettings").textContent = t.settings;
+        el("lblScore").textContent = t.score;
+        el("lblLevel").textContent = t.level;
+        jumpBtn.textContent = t.jump;
+        el("tProfileTitle").textContent = t.profileTitle;
+        el("lblHighScore").textContent = t.highScore;
+        el("lblTotalCoins").textContent = t.totalCoins;
+        el("btnResetStats").textContent = t.reset;
+        el("btnCloseProfile").textContent = t.back;
+        el("tSettingsTitle").textContent = t.settingsTitle;
+        el("lblLang").textContent = t.lang;
+        el("lblSound").textContent = t.sound;
+        el("lblSnow").textContent = t.snow;
+        el("lblDiff").textContent = t.diff;
+        el("tGameOver").textContent = t.gameOver;
+        el("lblRunScore").textContent = t.runScore;
+        el("lblRunCoins").textContent = t.runCoins;
+        el("btnRetry").textContent = t.retry;
+        el("btnGoHome").textContent = t.home;
+        el("btnCloseSettings").textContent = t.back;
+        el("tConfirmTitle").textContent = t.confirmTitle;
+        el("tConfirmText").textContent = t.confirmText;
+        el("btnConfirmYes").textContent = t.yes;
+        el("btnConfirmNo").textContent = t.no;
+
+        el("selLang").value = data.lang;
+        el("selSnow").value = data.snow;
+        el("selDiff").value = data.diff;
+        el("btnToggleSound").textContent = data.sound ? "ON" : "OFF";
+
+        const snowOpts = el("selSnow").options;
+        snowOpts[0].text = t.low;
+        snowOpts[1].text = t.med;
+        snowOpts[2].text = t.high;
+
+        const diffOpts = el("selDiff").options;
+        diffOpts[0].text = t.easy;
+        diffOpts[1].text = t.normal;
+        diffOpts[2].text = t.fast;
+      }
+
+      // Simple Web Audio SFX (safe)
+      let audioCtx = null;
+      function playTone(freq, duration, type = "sine", vol = 0.08) {
+        if (!data.sound) return;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      // Viewport sizing (capped DPR for zero lag)
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let groundY = H - 90;
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        groundY = Math.floor(H * 0.8);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      // Background Elements
+      const stars = [];
+      for (let i = 0; i < 65; i++) {
+        stars.push({
+          x: Math.random(),
+          y: Math.random() * 0.55,
+          r: Math.random() * 1.8 + 0.5,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      let snowflakes = [];
+      function initSnow() {
+        const count = data.snow === "low" ? 28 : data.snow === "high" ? 95 : 55;
+        snowflakes = [];
+        for (let i = 0; i < count; i++) {
+          snowflakes.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: Math.random() * 2.5 + 1,
+            speedY: Math.random() * 45 + 25,
+            speedX: Math.random() * 20 - 10
+          });
+        }
+      }
+      initSnow();
+
+      const trees = [];
+      for (let i = 0; i < 8; i++) {
+        trees.push({
+          x: i * 240 + Math.random() * 80,
+          scale: 0.75 + Math.random() * 0.5
+        });
+      }
+
+      // Game State
+      let state = "home"; // home | playing | gameover
+      let score = 0;
+      let runCoins = 0;
+      let elapsed = 0;
+      let speed = 320;
+      let level = 1;
+      let obstacleTimer = 1.2;
+      let coinTimer = 1.6;
+      let scrollX = 0;
+      let bgGradient = null;
+
+      const player = {
+        x: 90,
+        y: groundY,
+        vy: 0,
+        w: 38,
+        h: 66,
+        grounded: true,
+        runCycle: 0
+      };
+
+      let obstacles = [];
+      let coins = [];
+      let particles = [];
+
+      function getBaseSpeed() {
+        if (data.diff === "easy") return 280;
+        if (data.diff === "fast") return 390;
+        return 330;
+      }
+
+      function hideAllOverlays() {
+        homeOverlay.classList.add("hidden");
+        profileOverlay.classList.add("hidden");
+        settingsOverlay.classList.add("hidden");
+        gameOverOverlay.classList.add("hidden");
+        confirmOverlay.classList.add("hidden");
+      }
+
+      function showHome() {
+        state = "home";
+        hideAllOverlays();
+        hud.classList.add("hidden");
+        jumpBtn.classList.add("hidden");
+        homeOverlay.classList.remove("hidden");
+      }
+
+      function startGame() {
+        hideAllOverlays();
+        hud.classList.remove("hidden");
+        jumpBtn.classList.remove("hidden");
+        state = "playing";
+        score = 0;
+        runCoins = 0;
+        elapsed = 0;
+        level = 1;
+        speed = getBaseSpeed();
+        obstacleTimer = 1.2;
+        coinTimer = 0.8;
+        obstacles = [];
+        coins = [];
+        particles = [];
+        player.x = Math.min(110, Math.max(60, W * 0.16));
+        player.y = groundY;
+        player.vy = 0;
+        player.grounded = true;
+        updateHUD();
+        playTone(440, 0.12, "triangle", 0.08);
+      }
+
+      function endGame() {
+        state = "gameover";
+        const finalScore = Math.floor(score);
+        if (finalScore > data.highScore) data.highScore = finalScore;
+        data.totalCoins += runCoins;
+        saveData();
+
+        el("goScore").textContent = finalScore;
+        el("goCoins").textContent = runCoins;
+        hud.classList.add("hidden");
+        jumpBtn.classList.add("hidden");
+        gameOverOverlay.classList.remove("hidden");
+        playTone(170, 0.35, "sawtooth", 0.1);
+      }
+
+      function updateHUD() {
+        el("hudScore").textContent = Math.floor(score);
+        el("hudCoins").textContent = runCoins;
+        el("hudLevel").textContent = level;
+      }
+
+      function jump() {
+        if (state !== "playing") return;
+        if (player.grounded) {
+          player.vy = -640;
+          player.grounded = false;
+          spawnBurst(player.x, groundY, "#e0f2fe", 6);
+          playTone(520, 0.14, "sine", 0.08);
+        }
+      }
+
+      function spawnBurst(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          if (particles.length >= 25) particles.shift();
+          particles.push({
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 180,
+            vy: -Math.random() * 160 - 40,
+            life: 0.45,
+            maxLife: 0.45,
+            color,
+            r: Math.random() * 3 + 2
+          });
+        }
+      }
+
+      function spawnObstacle() {
+        const types = ["snowman", "gift", "candy", "ice"];
+        const type = types[Math.floor(Math.random() * types.length)];
+        let w = 36, h = 50;
+        if (type === "snowman") { w = 38; h = 56; }
+        if (type === "gift") { w = 42; h = 42; }
+        if (type === "candy") { w = 26; h = 58; }
+        if (type === "ice") { w = 36; h = 52; }
+        obstacles.push({
+          type,
+          x: W + 40,
+          y: groundY - h,
+          w,
+          h
+        });
+      }
+
+      function spawnCoin() {
+        const high = Math.random() > 0.45;
+        coins.push({
+          x: W + 40,
+          y: high ? groundY - 125 : groundY - 45,
+          r: 14,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Draw Functions (No shadowBlur for max FPS)
+      function drawSkyAndAurora(t) {
+        bgGradient = ctx.createLinearGradient(0, 0, 0, H);
+        bgGradient.addColorStop(0, "#050d21");
+        bgGradient.addColorStop(0.55, "#0d2549");
+        bgGradient.addColorStop(1, "#1b446e");
+        ctx.fillStyle = bgGradient;
+        ctx.fillRect(0, 0, W, H);
+
+        // Stars
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const alpha = 0.45 + 0.55 * Math.sin(t * 2 + s.phase);
+          ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Moon / Ringed Planet
+        const px = W * 0.82;
+        const py = H * 0.19;
+        ctx.fillStyle = "#fef3c7";
+        ctx.beginPath();
+        ctx.arc(px, py, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(px, py, 56, 13, -0.22, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Aurora Ribbon
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.22)";
+        ctx.lineWidth = 28;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 60) {
+          const y = H * 0.26 + Math.sin(x * 0.004 + t * 0.7) * 28;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      function drawMountains() {
+        // Far snowy mountains
+        ctx.fillStyle = "#16355a";
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        const step = 180;
+        const offset = (scrollX * 0.15) % step;
+        for (let x = -step; x <= W + step; x += step) {
+          const mx = x - offset;
+          ctx.lineTo(mx + step * 0.5, groundY - 140);
+          ctx.lineTo(mx + step, groundY);
+        }
+        ctx.lineTo(W, groundY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Decorated Pine Trees
+        trees.forEach((tr) => {
+          const x = tr.x;
+          const s = tr.scale;
+          const base = groundY;
+          ctx.fillStyle = "#4b3621";
+          ctx.fillRect(x - 6 * s, base - 16 * s, 12 * s, 16 * s);
+
+          ctx.fillStyle = "#0f5132";
+          for (let layer = 0; layer < 3; layer++) {
+            const topY = base - (95 - layer * 22) * s;
+            const botY = base - (16 + layer * 20) * s;
+            const halfW = (24 + layer * 10) * s;
+            ctx.beginPath();
+            ctx.moveTo(x, topY);
+            ctx.lineTo(x - halfW, botY);
+            ctx.lineTo(x + halfW, botY);
+            ctx.closePath();
+            ctx.fill();
+          }
+          // Snow cap on tree tip
+          ctx.fillStyle = "#f1f5f9";
+          ctx.beginPath();
+          ctx.moveTo(x, base - 96 * s);
+          ctx.lineTo(x - 10 * s, base - 78 * s);
+          ctx.lineTo(x + 10 * s, base - 78 * s);
+          ctx.closePath();
+          ctx.fill();
+
+          // Lights
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(x - 10 * s, base - 45 * s, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#f87171";
+          ctx.beginPath();
+          ctx.arc(x + 11 * s, base - 36 * s, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(x, base - 62 * s, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      function drawGround() {
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(0, groundY, W, H - groundY);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(0, groundY, W, 14);
+        ctx.fillStyle = "#cbd5e1";
+        const stripeW = 48;
+        const off = scrollX % stripeW;
+        for (let x = -stripeW; x <= W + stripeW; x += stripeW) {
+          ctx.fillRect(x - off, groundY + 26, 20, 6);
+        }
+      }
+
+      // Stylized semi-realistic cartoon winter explorer
+      function drawPlayer() {
+        const px = player.x;
+        const footY = player.y;
+        const swing = player.grounded ? Math.sin(player.runCycle * 11) : 0.45;
+        const bob = player.grounded ? Math.abs(Math.cos(player.runCycle * 11)) * 3 : -4;
+
+        ctx.save();
+        ctx.translate(px, footY + bob);
+
+        // Shadow on snow
+        if (player.grounded) {
+          ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+          ctx.beginPath();
+          ctx.ellipse(0, -bob, 20, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Back leg + boot
+        ctx.save();
+        ctx.translate(-3, -22);
+        ctx.rotate(-swing * 0.55);
+        ctx.fillStyle = "#1e3a5f";
+        ctx.fillRect(-5, 0, 10, 18);
+        ctx.fillStyle = "#451a03";
+        ctx.fillRect(-5, 16, 14, 7);
+        ctx.restore();
+
+        // Scarf fluttering behind
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.moveTo(-6, -42);
+        ctx.quadraticCurveTo(-24, -44 + swing * 6, -34, -36 + swing * 8);
+        ctx.lineTo(-30, -30 + swing * 8);
+        ctx.quadraticCurveTo(-18, -36, -6, -37);
+        ctx.closePath();
+        ctx.fill();
+
+        // Front leg + boot
+        ctx.save();
+        ctx.translate(3, -22);
+        ctx.rotate(swing * 0.55);
+        ctx.fillStyle = "#2563eb";
+        ctx.fillRect(-5, 0, 10, 18);
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(-4, 16, 15, 7);
+        ctx.restore();
+
+        // Winter Parka Jacket
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.roundRect(-13, -44, 26, 26, 8);
+        ctx.fill();
+        // Fur trim
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(-13, -22, 26, 5);
+        ctx.fillRect(-2, -44, 4, 24);
+
+        // Front arm + mitten
+        ctx.save();
+        ctx.translate(4, -39);
+        ctx.rotate(-swing * 0.65);
+        ctx.fillStyle = "#b91c1c";
+        ctx.fillRect(-4, 0, 8, 16);
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(0, 17, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Head (warm cartoon skin tone)
+        ctx.fillStyle = "#fde2c4";
+        ctx.beginPath();
+        ctx.arc(0, -56, 12.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hair curl
+        ctx.fillStyle = "#3b2314";
+        ctx.beginPath();
+        ctx.arc(-5, -60, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rosy cheek & eye
+        ctx.fillStyle = "rgba(248, 113, 113, 0.5)";
+        ctx.beginPath();
+        ctx.arc(6, -53, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(6, -57, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Smile
+        ctx.strokeStyle = "#7c2d12";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(5, -52, 3.2, 0.1, Math.PI * 0.65);
+        ctx.stroke();
+
+        // Santa Hat
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.moveTo(-13, -61);
+        ctx.quadraticCurveTo(-2, -82, -16, -74);
+        ctx.lineTo(13, -61);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.roundRect(-14, -64, 28, 6, 3);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-16, -74, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawObstacle(o) {
+        if (o.type === "snowman") {
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.arc(o.x + o.w / 2, o.y + o.h - 14, 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(o.x + o.w / 2, o.y + o.h - 33, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(o.x + o.w / 2, o.y + o.h - 47, 8, 0, Math.PI * 2);
+          ctx.fill();
+          // Scarf
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(o.x + 8, o.y + 15, 22, 4);
+          // Carrot nose
+          ctx.fillStyle = "#f97316";
+          ctx.beginPath();
+          ctx.moveTo(o.x + o.w / 2 - 2, o.y + 9);
+          ctx.lineTo(o.x + o.w / 2 - 12, o.y + 11);
+          ctx.lineTo(o.x + o.w / 2 - 2, o.y + 13);
+          ctx.fill();
+        } else if (o.type === "gift") {
+          ctx.fillStyle = "#e11d48";
+          ctx.fillRect(o.x, o.y + 8, o.w, o.h - 8);
+          ctx.fillStyle = "#fbbf24";
+          ctx.fillRect(o.x + o.w / 2 - 4, o.y + 8, 8, o.h - 8);
+          ctx.fillRect(o.x - 2, o.y + 4, o.w + 4, 8);
+        } else if (o.type === "candy") {
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.roundRect(o.x + 4, o.y, o.w - 8, o.h, 8);
+          ctx.fill();
+          ctx.fillStyle = "#ef4444";
+          for (let sy = o.y + 8; sy < o.y + o.h - 6; sy += 12) {
+            ctx.fillRect(o.x + 4, sy, o.w - 8, 5);
+          }
+        } else {
+          // Ice Crystal
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.moveTo(o.x + o.w / 2, o.y);
+          ctx.lineTo(o.x + o.w, o.y + o.h);
+          ctx.lineTo(o.x, o.y + o.h);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#bae6fd";
+          ctx.beginPath();
+          ctx.moveTo(o.x + o.w / 2, o.y + 4);
+          ctx.lineTo(o.x + o.w * 0.72, o.y + o.h);
+          ctx.lineTo(o.x + o.w / 2, o.y + o.h);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      function drawCoin(c, t) {
+        const y = c.y + Math.sin(t * 5 + c.phase) * 5;
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(c.x, y, c.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(c.x, y, c.r * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#b45309";
+        ctx.font = "bold 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("★", c.x, y + 1);
+      }
+
+      function drawSnow(dt) {
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        for (let i = 0; i < snowflakes.length; i++) {
+          const sf = snowflakes[i];
+          sf.y += sf.speedY * dt;
+          sf.x += sf.speedX * dt;
+          if (state === "playing") sf.x -= speed * 0.12 * dt;
+          if (sf.y > H) { sf.y = -6; sf.x = Math.random() * W; }
+          if (sf.x < 0) sf.x = W;
+          if (sf.x > W) sf.x = 0;
+          ctx.beginPath();
+          ctx.arc(sf.x, sf.y, sf.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function update(dt) {
+        if (state === "playing") {
+          elapsed += dt;
+          // ~100 points per minute survived
+          score += (100 / 60) * dt;
+          const newLevel = Math.floor(elapsed / 12) + 1;
+          if (newLevel > level) {
+            level = newLevel;
+            speed += 28;
+          }
+          scrollX += speed * dt;
+          player.runCycle += dt * (speed / 300);
+
+          // Move background trees
+          trees.forEach((tr) => {
+            tr.x -= speed * 0.35 * dt;
+            if (tr.x < -80) tr.x = W + Math.random() * 140 + 80;
+          });
+
+          // Player physics
+          player.vy += 1750 * dt;
+          player.y += player.vy * dt;
+          if (player.y >= groundY) {
+            player.y = groundY;
+            player.vy = 0;
+            player.grounded = true;
+          }
+
+          // Spawn obstacles
+          obstacleTimer -= dt;
+          if (obstacleTimer <= 0) {
+            spawnObstacle();
+            const minGap = Math.max(0.85, 1.8 - level * 0.08);
+            obstacleTimer = minGap + Math.random() * 0.8;
+          }
+
+          // Spawn coins
+          coinTimer -= dt;
+          if (coinTimer <= 0) {
+            spawnCoin();
+            coinTimer = 1.1 + Math.random() * 1.1;
+          }
+
+          // Update obstacles & collision
+          const px1 = player.x - 13;
+          const px2 = player.x + 13;
+          const py1 = player.y - 54;
+          const py2 = player.y - 4;
+
+          for (let i = obstacles.length - 1; i >= 0; i--) {
+            const o = obstacles[i];
+            o.x -= speed * dt;
+            if (o.x + o.w < -40) {
+              obstacles.splice(i, 1);
+              continue;
+            }
+            if (px2 > o.x + 5 && px1 < o.x + o.w - 5 && py2 > o.y + 5 && py1 < o.y + o.h) {
+              endGame();
+              return;
+            }
+          }
+
+          // Update coins & pickup
+          for (let i = coins.length - 1; i >= 0; i--) {
+            const c = coins[i];
+            c.x -= speed * dt;
+            if (c.x < -30) {
+              coins.splice(i, 1);
+              continue;
+            }
+            const dx = player.x - c.x;
+            const dy = (player.y - 34) - c.y;
+            if (dx * dx + dy * dy < 32 * 32) {
+              runCoins += 1;
+              score += 5;
+              spawnBurst(c.x, c.y, "#fde047", 6);
+              playTone(880, 0.1, "sine", 0.08);
+              coins.splice(i, 1);
+            }
+          }
+
+          updateHUD();
+        } else {
+          // Gentle ambient motion on menu
+          scrollX += 40 * dt;
+          trees.forEach((tr) => {
+            tr.x -= 20 * dt;
+            if (tr.x < -80) tr.x = W + Math.random() * 100 + 80;
+          });
+        }
+
+        // Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 450 * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+      }
+
+      function draw(t, dt) {
+        drawSkyAndAurora(t);
+        drawMountains();
+        drawGround();
+        for (let i = 0; i < coins.length; i++) drawCoin(coins[i], t);
+        for (let i = 0; i < obstacles.length; i++) drawObstacle(obstacles[i]);
+        drawPlayer();
+
+        // Particles
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        drawSnow(dt);
+      }
+
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        update(dt);
+        draw(now / 1000, dt);
+        requestAnimationFrame(loop);
+      }
+
+      // Event Listeners
+      el("btnPlay").addEventListener("click", startGame);
+      el("btnRetry").addEventListener("click", startGame);
+      el("btnGoHome").addEventListener("click", showHome);
+      el("btnPauseHome").addEventListener("click", showHome);
+
+      el("btnProfile").addEventListener("click", () => {
+        el("profHighScore").textContent = data.highScore;
+        el("profTotalCoins").textContent = data.totalCoins;
+        hideAllOverlays();
+        profileOverlay.classList.remove("hidden");
+      });
+      el("btnCloseProfile").addEventListener("click", showHome);
+
+      el("btnSettings").addEventListener("click", () => {
+        hideAllOverlays();
+        settingsOverlay.classList.remove("hidden");
+      });
+      el("btnCloseSettings").addEventListener("click", showHome);
+
+      el("btnResetStats").addEventListener("click", () => {
+        confirmOverlay.classList.remove("hidden");
+      });
+      el("btnConfirmNo").addEventListener("click", () => {
+        confirmOverlay.classList.add("hidden");
+      });
+      el("btnConfirmYes").addEventListener("click", () => {
+        data.highScore = 0;
+        data.totalCoins = 0;
+        saveData();
+        el("profHighScore").textContent = 0;
+        el("profTotalCoins").textContent = 0;
+        confirmOverlay.classList.add("hidden");
+      });
+
+      el("selLang").addEventListener("change", (e) => {
+        data.lang = e.target.value;
+        saveData();
+        applyLanguage();
+      });
+      el("btnToggleSound").addEventListener("click", () => {
+        data.sound = !data.sound;
+        saveData();
+        applyLanguage();
+      });
+      el("selSnow").addEventListener("change", (e) => {
+        data.snow = e.target.value;
+        saveData();
+        initSnow();
+      });
+      el("selDiff").addEventListener("change", (e) => {
+        data.diff = e.target.value;
+        saveData();
+      });
+
+      jumpBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        jump();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" || e.code === "ArrowUp") {
+          if (state === "playing") {
+            e.preventDefault();
+            jump();
+          }
+        }
+      });
+
+      canvas.addEventListener("pointerdown", () => {
+        if (state === "playing") jump();
+      });
+
+      applyLanguage();
+      showHome();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
