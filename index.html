@@ -1,0 +1,1645 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>طيبات app | Tayyibat app</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo (Arabic) & Inter (English) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        latin: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FDFBF7',
+                        creamDark: '#F4EFE6',
+                        charcoal: '#111111',
+                        charcoalLight: '#1E1E1E',
+                        mustard: '#EAB308',
+                        mustardDark: '#CA8A04',
+                        borderWarm: '#E5DDD0',
+                        danger: '#991B1B',
+                        dangerBg: '#FEF2F2',
+                        success: '#166534',
+                        successBg: '#F0FDF4'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FDFBF7;
+            color: #111111;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            padding-bottom: 72px; /* space for mobile bottom nav */
+        }
+        @media (min-width: 1024px) {
+            body { padding-bottom: 0; }
+        }
+        html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
+        html[lang="en"] body { font-family: 'Inter', sans-serif; }
+
+        /* Smooth View Transitions */
+        .view-section {
+            display: none;
+            animation: viewFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .view-section.active { display: block; }
+        @keyframes viewFade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Slideshow */
+        .carousel-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease, transform 0.8s ease;
+            transform: scale(1.02);
+        }
+        .carousel-slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        /* Infinite Marquee Slideshow */
+        .marquee-wrapper {
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+            mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+        }
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            gap: 1.25rem;
+            animation: marqueeScrollLTR 45s linear infinite;
+        }
+        html[dir="rtl"] .marquee-track {
+            animation-name: marqueeScrollRTL;
+        }
+        .marquee-wrapper:hover .marquee-track {
+            animation-play-state: paused;
+        }
+        @keyframes marqueeScrollLTR {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        @keyframes marqueeScrollRTL {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(50%); }
+        }
+
+        /* Modal Transitions */
+        .modal-backdrop { transition: opacity 0.22s ease; }
+        .modal-panel { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease; }
+        .modal-hidden { pointer-events: none; opacity: 0; }
+        .modal-hidden .modal-panel { transform: translateY(16px) scale(0.98); opacity: 0; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== STICKY TOP HEADER ==================== -->
+    <header class="bg-charcoal text-white sticky top-0 z-40 border-b border-neutral-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-18 gap-3">
+                
+                <!-- Brand Logo -->
+                <button onclick="switchView('home')" class="flex items-center gap-3 text-start focus:outline-none group shrink-0">
+                    <div class="w-9 h-9 rounded-xl border-2 border-mustard bg-charcoalLight flex items-center justify-center group-hover:bg-mustard transition">
+                        <span id="logoLetter" class="text-mustard group-hover:text-charcoal font-black text-sm">ط</span>
+                    </div>
+                    <div class="leading-tight">
+                        <div class="flex items-center gap-1.5">
+                            <span id="logoBrand" class="text-lg font-black tracking-tight text-white">طيبات</span>
+                            <span class="text-xs font-extrabold text-mustard uppercase tracking-wider">app</span>
+                        </div>
+                        <span id="logoSub" class="text-[10px] text-neutral-400 block">دليل نظام الطيبات</span>
+                    </div>
+                </button>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center gap-1 bg-neutral-900 p-1 rounded-xl border border-neutral-800">
+                    <button onclick="switchView('home')" id="nav-home" class="px-4 py-2 rounded-lg text-xs font-extrabold transition"></button>
+                    <button onclick="switchView('finder')" id="nav-finder" class="px-4 py-2 rounded-lg text-xs font-extrabold transition"></button>
+                    <button onclick="switchView('goals')" id="nav-goals" class="px-4 py-2 rounded-lg text-xs font-extrabold transition"></button>
+                    <button onclick="switchView('guide')" id="nav-guide" class="px-4 py-2 rounded-lg text-xs font-extrabold transition"></button>
+                    <button onclick="switchView('account')" id="nav-account" class="px-4 py-2 rounded-lg text-xs font-extrabold transition"></button>
+                </nav>
+
+                <!-- Right Controls: Language Toggle -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="toggleLanguage()" id="langToggleBtn" class="px-3 py-1.5 rounded-lg border border-neutral-700 bg-neutral-900 hover:border-mustard text-xs font-extrabold text-mustard transition">
+                        EN
+                    </button>
+                    <button onclick="switchView('account')" id="headerAuthChip" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-mustard hover:bg-mustardDark text-charcoal text-xs font-extrabold transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+                        </svg>
+                        <span id="headerAuthText"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1">
+
+        <!-- ========== VIEW 1: HOME ========== -->
+        <section id="view-home" class="view-section active">
+            <!-- Hero Carousel Slideshow -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+                <div id="heroCarousel" class="relative h-[420px] sm:h-[480px] rounded-3xl overflow-hidden bg-charcoal shadow-lg border border-borderWarm">
+                    <div id="carouselSlidesContainer" class="absolute inset-0"></div>
+
+                    <!-- Prev / Next Arrows -->
+                    <button onclick="carouselPrev()" class="absolute top-1/2 -translate-y-1/2 start-3 sm:start-5 z-20 w-10 h-10 rounded-full bg-charcoal/70 hover:bg-mustard text-white hover:text-charcoal flex items-center justify-center border border-white/20 transition" aria-label="Previous slide">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+                        </svg>
+                    </button>
+                    <button onclick="carouselNext()" class="absolute top-1/2 -translate-y-1/2 end-3 sm:end-5 z-20 w-10 h-10 rounded-full bg-charcoal/70 hover:bg-mustard text-white hover:text-charcoal flex items-center justify-center border border-white/20 transition" aria-label="Next slide">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+                        </svg>
+                    </button>
+
+                    <!-- Pagination Dots -->
+                    <div id="carouselDots" class="absolute bottom-4 end-5 z-20 flex items-center gap-2"></div>
+                </div>
+            </div>
+
+            <!-- Intro CTA Bar -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
+                <div class="bg-white border border-borderWarm rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-sm">
+                    <div class="max-w-2xl">
+                        <span id="homeBadge" class="inline-block px-3 py-1 rounded-full bg-mustard/20 text-charcoal text-[11px] font-extrabold mb-3"></span>
+                        <h1 id="homeTitle" class="text-2xl sm:text-3xl font-black text-charcoal leading-tight"></h1>
+                        <p id="homeSubtitle" class="text-sm text-neutral-600 mt-2 leading-relaxed font-medium"></p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+                        <button onclick="switchView('finder')" id="homeCtaPrimary" class="px-7 py-3.5 bg-mustard hover:bg-mustardDark text-charcoal font-extrabold text-sm rounded-xl transition"></button>
+                        <button onclick="switchView('goals')" id="homeCtaSecondary" class="px-7 py-3.5 bg-charcoal hover:bg-neutral-800 text-white font-bold text-sm rounded-xl transition"></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Infinite Horizontal Marquee Slideshow -->
+            <div class="bg-white border-y border-borderWarm py-9">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5 flex items-center justify-between">
+                    <h2 id="marqueeHeading" class="text-sm font-black uppercase tracking-wider text-charcoal"></h2>
+                    <button onclick="switchView('finder')" id="marqueeLink" class="text-xs font-extrabold text-mustardDark hover:underline"></button>
+                </div>
+                <div class="marquee-wrapper">
+                    <div id="marqueeTrack" class="marquee-track py-1"></div>
+                </div>
+            </div>
+
+            <!-- Dr. Diaa El-Awady's 5 Core Pillars -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="max-w-2xl mb-8">
+                    <span id="pillarsEyebrow" class="text-xs font-extrabold text-mustardDark uppercase tracking-wider"></span>
+                    <h2 id="pillarsTitle" class="text-2xl sm:text-3xl font-black text-charcoal mt-1"></h2>
+                </div>
+                <div id="pillarsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+            </div>
+
+            <!-- Quick Strict Rule Reminder -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+                <div class="bg-charcoal text-white rounded-2xl p-6 sm:p-8 border-s-4 border-mustard flex flex-col md:flex-row md:items-center justify-between gap-5">
+                    <div class="max-w-2xl">
+                        <h3 id="noticeTitle" class="text-lg sm:text-xl font-black text-mustard mb-1.5"></h3>
+                        <p id="noticeDesc" class="text-xs sm:text-sm text-neutral-300 leading-relaxed"></p>
+                    </div>
+                    <button onclick="switchView('guide')" id="noticeBtn" class="shrink-0 px-6 py-3 bg-mustard hover:bg-mustardDark text-charcoal font-extrabold text-xs sm:text-sm rounded-xl transition"></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== VIEW 2: SMART MEAL FINDER ========== -->
+        <section id="view-finder" class="view-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+                
+                <!-- Header & Goal Selector -->
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                    <div>
+                        <span id="finderEyebrow" class="text-xs font-extrabold text-mustardDark uppercase tracking-wider"></span>
+                        <h1 id="finderTitle" class="text-2xl sm:text-3xl font-black text-charcoal mt-1"></h1>
+                        <p id="finderSub" class="text-xs sm:text-sm text-neutral-600 mt-1"></p>
+                    </div>
+
+                    <!-- 4-Way Goal Selector -->
+                    <div class="bg-charcoal p-1 rounded-xl flex flex-wrap gap-1 w-full lg:w-auto shrink-0">
+                        <button onclick="setGoal('loss')" id="goalBtn-loss" class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-extrabold transition"></button>
+                        <button onclick="setGoal('gain')" id="goalBtn-gain" class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-extrabold transition"></button>
+                        <button onclick="setGoal('height')" id="goalBtn-height" class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-extrabold transition"></button>
+                        <button onclick="setGoal('balance')" id="goalBtn-balance" class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-extrabold transition"></button>
+                    </div>
+                </div>
+
+                <!-- Search & Ingredient Selector -->
+                <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+                    <form id="ingredientForm" class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="ingredientInput" autocomplete="off"
+                            class="flex-1 px-4 py-3 bg-cream border border-borderWarm rounded-xl text-sm font-semibold text-charcoal placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-mustard">
+                        <button type="submit" id="addIngredientBtn" class="px-7 py-3 bg-charcoal hover:bg-neutral-800 text-white font-extrabold text-sm rounded-xl transition whitespace-nowrap"></button>
+                    </form>
+
+                    <!-- Inline Validation Alert -->
+                    <div id="validationAlert" class="hidden mt-4 p-4 rounded-xl border border-s-4 flex items-start justify-between gap-4">
+                        <div>
+                            <h3 id="validationAlertTitle" class="text-sm font-black"></h3>
+                            <p id="validationAlertDesc" class="text-xs mt-1 leading-relaxed font-medium"></p>
+                        </div>
+                        <button onclick="hideValidationAlert()" class="p-1 opacity-70 hover:opacity-100" aria-label="Close">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Quick Allowed Chips -->
+                    <div class="mt-5">
+                        <span id="quickAllowedLabel" class="block text-xs font-extrabold text-neutral-500 mb-2"></span>
+                        <div id="quickAllowedChips" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- Test Forbidden Chips -->
+                    <div class="mt-4 pt-4 border-t border-borderWarm">
+                        <span id="quickForbiddenLabel" class="block text-xs font-extrabold text-neutral-500 mb-2"></span>
+                        <div id="quickForbiddenChips" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <!-- Selected Pantry -->
+                    <div class="mt-5 pt-4 border-t border-borderWarm">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-extrabold text-charcoal">
+                                <span id="selectedLabel"></span> (<span id="selectedCount">0</span>)
+                            </span>
+                            <button onclick="clearAllIngredients()" id="clearAllBtn" class="hidden text-xs font-bold text-neutral-500 hover:text-charcoal underline underline-offset-4"></button>
+                        </div>
+                        <div id="activeTagsContainer" class="flex flex-wrap gap-2 min-h-[30px] items-center"></div>
+                    </div>
+                </div>
+
+                <!-- Goal Active Strategy Strip -->
+                <div class="bg-creamDark border border-mustard/60 rounded-xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span id="goalBannerEyebrow" class="text-[10px] font-extrabold text-mustardDark uppercase tracking-wider block"></span>
+                        <h3 id="goalBannerTitle" class="text-sm font-black text-charcoal"></h3>
+                    </div>
+                    <p id="goalBannerDesc" class="text-xs text-neutral-700 max-w-2xl font-medium"></p>
+                </div>
+
+                <!-- Sorted Meals Grid -->
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h2 id="mealsSectionTitle" class="text-lg sm:text-xl font-black text-charcoal"></h2>
+                            <p id="mealsSortNote" class="text-[11px] font-bold text-neutral-500"></p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleFavoritesFilter()" id="favFilterBtn" class="px-3 py-1.5 rounded-lg border border-borderWarm bg-white text-xs font-bold text-charcoal hover:border-charcoal transition"></button>
+                            <span id="mealsCountBadge" class="px-3 py-1.5 rounded-lg bg-charcoal text-mustard text-xs font-extrabold"></span>
+                        </div>
+                    </div>
+                    <div id="mealsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== VIEW 3: HEALTH GOALS (DR. DIAA EL-AWADY) ========== -->
+        <section id="view-goals" class="view-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+                <div class="max-w-2xl">
+                    <span id="goalsEyebrow" class="text-xs font-extrabold text-mustardDark uppercase tracking-wider"></span>
+                    <h1 id="goalsTitle" class="text-2xl sm:text-3xl font-black text-charcoal mt-1"></h1>
+                    <p id="goalsSub" class="text-sm text-neutral-600 mt-1.5 leading-relaxed"></p>
+                </div>
+                <div id="goalsCardsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- ========== VIEW 4: ALLOWED VS FORBIDDEN GUIDE ========== -->
+        <section id="view-guide" class="view-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <span id="guideEyebrow" class="text-xs font-extrabold text-mustardDark uppercase tracking-wider"></span>
+                        <h1 id="guideTitle" class="text-2xl sm:text-3xl font-black text-charcoal mt-1"></h1>
+                        <p id="guideSub" class="text-xs sm:text-sm text-neutral-600 mt-1 max-w-2xl"></p>
+                    </div>
+                    <input type="text" id="guideSearchInput" oninput="renderGuide()" class="w-full md:w-72 px-4 py-2.5 bg-white border border-borderWarm rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-mustard">
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setGuideFilter('all')" id="gf-all" class="px-4 py-2 rounded-lg text-xs font-extrabold transition"></button>
+                    <button onclick="setGuideFilter('allowed')" id="gf-allowed" class="px-4 py-2 rounded-lg text-xs font-extrabold transition"></button>
+                    <button onclick="setGuideFilter('forbidden')" id="gf-forbidden" class="px-4 py-2 rounded-lg text-xs font-extrabold transition"></button>
+                </div>
+
+                <div id="guideContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- ========== VIEW 5: ACCOUNT & CLOUD SYNC ========== -->
+        <section id="view-account" class="view-section">
+            <div class="max-w-lg mx-auto px-4 sm:px-6 py-10">
+                <!-- Logged Out Card -->
+                <div id="accountLoggedOut" class="bg-white rounded-2xl border border-borderWarm p-6 sm:p-8 shadow-sm">
+                    <h2 id="authTitle" class="text-2xl font-black text-charcoal mb-1"></h2>
+                    <p id="authSub" class="text-xs text-neutral-500 mb-6"></p>
+
+                    <div class="flex bg-cream p-1 rounded-xl mb-6 border border-borderWarm">
+                        <button onclick="setAuthMode('login')" id="authTabLogin" class="flex-1 py-2.5 rounded-lg text-xs font-extrabold transition"></button>
+                        <button onclick="setAuthMode('signup')" id="authTabSignup" class="flex-1 py-2.5 rounded-lg text-xs font-extrabold transition"></button>
+                    </div>
+
+                    <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                        <div>
+                            <label id="authEmailLabel" for="authEmail" class="block text-xs font-bold text-charcoal mb-1.5"></label>
+                            <input type="email" id="authEmail" required autocomplete="email" class="w-full px-4 py-3 bg-cream border border-borderWarm rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-mustard">
+                        </div>
+                        <div>
+                            <label id="authPasswordLabel" for="authPassword" class="block text-xs font-bold text-charcoal mb-1.5"></label>
+                            <input type="password" id="authPassword" required minlength="6" oninput="updatePasswordStrength(this.value)" autocomplete="current-password" class="w-full px-4 py-3 bg-cream border border-borderWarm rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-mustard">
+                            <div class="mt-2 h-1.5 w-full bg-neutral-200 rounded-full overflow-hidden">
+                                <div id="pwdStrengthBar" class="h-full w-0 transition-all duration-300"></div>
+                            </div>
+                            <span id="pwdStrengthText" class="text-[11px] text-neutral-500 mt-1 block"></span>
+                        </div>
+                        <div id="authMessage" class="hidden text-xs font-bold p-3 rounded-lg"></div>
+                        <button type="submit" id="authSubmitBtn" class="w-full py-3.5 bg-mustard hover:bg-mustardDark text-charcoal font-extrabold text-sm rounded-xl transition"></button>
+                    </form>
+                </div>
+
+                <!-- Logged In Card -->
+                <div id="accountLoggedIn" class="hidden bg-white rounded-2xl border border-borderWarm p-6 sm:p-8 shadow-sm space-y-6">
+                    <div>
+                        <h2 id="profileTitle" class="text-2xl font-black text-charcoal"></h2>
+                        <p id="profileEmail" class="text-sm font-bold text-mustardDark mt-1 break-all"></p>
+                        <p id="profileSyncStatus" class="text-xs text-neutral-500 mt-1"></p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-cream p-4 rounded-xl border border-borderWarm text-center">
+                            <span id="statFavVal" class="text-2xl font-black text-charcoal block">0</span>
+                            <span id="statFavLabel" class="text-[11px] font-bold text-neutral-500"></span>
+                        </div>
+                        <div class="bg-cream p-4 rounded-xl border border-borderWarm text-center">
+                            <span id="statPantryVal" class="text-2xl font-black text-charcoal block">0</span>
+                            <span id="statPantryLabel" class="text-[11px] font-bold text-neutral-500"></span>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" id="logoutBtn" class="w-full py-3.5 bg-charcoal hover:bg-neutral-800 text-white font-extrabold text-sm rounded-xl transition"></button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== DESKTOP FOOTER ==================== -->
+    <footer class="hidden lg:block bg-charcoal text-neutral-400 border-t border-neutral-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-between text-xs">
+            <p class="font-bold text-white"><span id="footerBrand">طيبات</span> <span class="text-mustard">app</span></p>
+            <p id="footerNote"></p>
+        </div>
+    </footer>
+
+    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-charcoal border-t border-neutral-800 px-2 py-2 flex items-center justify-around">
+        <button onclick="switchView('home')" id="bnav-home" class="flex flex-col items-center gap-1 px-2 py-1 rounded-lg transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg>
+            <span class="text-[10px] font-bold"></span>
+        </button>
+        <button onclick="switchView('finder')" id="bnav-finder" class="flex flex-col items-center gap-1 px-2 py-1 rounded-lg transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+            <span class="text-[10px] font-bold"></span>
+        </button>
+        <button onclick="switchView('goals')" id="bnav-goals" class="flex flex-col items-center gap-1 px-2 py-1 rounded-lg transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+            <span class="text-[10px] font-bold"></span>
+        </button>
+        <button onclick="switchView('guide')" id="bnav-guide" class="flex flex-col items-center gap-1 px-2 py-1 rounded-lg transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+            <span class="text-[10px] font-bold"></span>
+        </button>
+        <button onclick="switchView('account')" id="bnav-account" class="flex flex-col items-center gap-1 px-2 py-1 rounded-lg transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+            <span class="text-[10px] font-bold"></span>
+        </button>
+    </nav>
+
+    <!-- ==================== DISH DETAIL MODAL ==================== -->
+    <div id="dishModal" class="modal-backdrop modal-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-[2px]" onclick="closeModalOnBackdrop(event, 'dishModal')">
+        <div class="modal-panel bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-neutral-200 relative">
+            <button onclick="closeDishModal()" class="absolute top-4 end-4 z-10 w-9 h-9 rounded-full bg-charcoal/90 text-white hover:bg-charcoal flex items-center justify-center transition" aria-label="Close">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+
+            <div class="relative h-56 sm:h-72 w-full bg-neutral-200">
+                <img id="modalImage" src="" alt="" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x500/111111/EAB308?text=Tayyibat'">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+                <div class="absolute bottom-4 start-5 end-5 flex items-end justify-between gap-3">
+                    <div>
+                        <span id="modalMatchBadge" class="inline-block px-2.5 py-1 text-xs font-extrabold bg-mustard text-charcoal rounded-md mb-2"></span>
+                        <h2 id="modalTitle" class="text-xl sm:text-2xl font-black text-white leading-tight"></h2>
+                    </div>
+                    <button id="modalFavBtn" onclick="toggleFavoriteCurrent()" class="shrink-0 px-3.5 py-2 rounded-lg text-xs font-extrabold bg-white/95 text-charcoal hover:bg-mustard transition"></button>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-6">
+                <div class="bg-cream border border-mustard/50 rounded-xl p-4">
+                    <h3 id="modalGoalTitle" class="text-xs font-black text-charcoal uppercase tracking-wide mb-1"></h3>
+                    <p id="modalGoalAdvice" class="text-sm text-neutral-700 leading-relaxed font-medium"></p>
+                </div>
+
+                <div>
+                    <h3 id="modalIngredientsHeading" class="text-base font-black text-charcoal mb-3"></h3>
+                    <div id="modalIngredientsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <div class="bg-charcoal text-white rounded-xl p-4 border-s-4 border-mustard">
+                    <h4 id="modalUpgradeHeading" class="text-xs font-extrabold text-mustard mb-1"></h4>
+                    <p id="modalUpgradeText" class="text-sm text-neutral-200 leading-relaxed"></p>
+                </div>
+
+                <div>
+                    <h3 id="modalStepsHeading" class="text-base font-black text-charcoal mb-3"></h3>
+                    <ol id="modalStepsList" class="space-y-3"></ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE MODULE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInWithCustomToken,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'tayyibat-app';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const app = initializeApp(JSON.parse(__firebase_config));
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                }
+
+                onAuthStateChanged(auth, async (user) => {
+                    currentUser = user;
+                    if (user && !user.isAnonymous) {
+                        await loadPrefs(user.uid);
+                    }
+                    window.appRefreshAuthUI(user);
+                });
+            } catch (e) {
+                console.warn('Firebase init skipped:', e.message);
+            }
+        }
+
+        async function savePrefs(uid, data) {
+            if (!db || !uid) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'users', uid, 'preferences', 'main');
+                await setDoc(ref, { ...data, updatedAt: Date.now() }, { merge: true });
+            } catch (e) {
+                console.warn('Save failed:', e.message);
+            }
+        }
+
+        async function loadPrefs(uid) {
+            if (!db || !uid) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'users', uid, 'preferences', 'main');
+                const snap = await getDoc(ref);
+                if (snap.exists()) {
+                    window.appApplyCloudPrefs(snap.data());
+                }
+            } catch (e) {
+                console.warn('Load failed:', e.message);
+            }
+        }
+
+        window.firebaseAuthActions = {
+            async login(email, password) {
+                if (!auth) throw new Error('AUTH_UNAVAILABLE');
+                return (await signInWithEmailAndPassword(auth, email, password)).user;
+            },
+            async signup(email, password) {
+                if (!auth) throw new Error('AUTH_UNAVAILABLE');
+                return (await createUserWithEmailAndPassword(auth, email, password)).user;
+            },
+            async logout() {
+                if (auth) await signOut(auth);
+            },
+            async sync(payload) {
+                if (currentUser && !currentUser.isAnonymous) {
+                    await savePrefs(currentUser.uid, payload);
+                }
+            },
+            getCurrentUser: () => currentUser
+        };
+
+        initFirebase();
+    </script>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        // 1. TRANSLATIONS
+        const I18N = {
+            ar: {
+                logoLetter: 'ط', logoBrand: 'طيبات', logoSub: 'دليل نظام الطيبات',
+                nav: { home: 'الرئيسية', finder: 'اختر أكلك', goals: 'الأهداف', guide: 'الدليل', account: 'حسابي' },
+                langBtn: 'EN', authLogin: 'دخول', authAccount: 'حسابي',
+                homeBadge: 'متوافق تماماً مع إرشادات د. ضياء العوضي',
+                homeTitle: 'اختار أكلك المتاح، ورتّب وجباتك من الأكثر توفراً',
+                homeSubtitle: 'تطبيق عملي يعرض لك الوجبات المسموحة فقط مرتبة تلقائياً حسب نسبة توفر مكوناتك (3 من 3 أولاً، ثم 2 من 3، ثم 1 من 3).',
+                homeCtaPrimary: 'ابدأ واختار أكلك',
+                homeCtaSecondary: 'الأهداف الصحية',
+                marqueeHeading: 'شريط الوصفات المسموحة',
+                marqueeLink: 'عرض الكل',
+                pillarsEyebrow: 'الأساسيات الخمسة',
+                pillarsTitle: 'فلسفة نظام الطيبات للدكتور ضياء العوضي',
+                noticeTitle: 'تحقق صارم بدون تداخل كلمات',
+                noticeDesc: 'البطاطس والجمبري البحري والأرز الأبيض مسموحة تماماً. الفراخ والبيض والبط والرومي وسمك المزارع واللبن والقمح والطماطم والبصل والثوم والبقوليات والورقيات ممنوعة تماماً.',
+                noticeBtn: 'افتح الدليل الكامل',
+                finderEyebrow: 'أداة الوجبات الذكية',
+                finderTitle: 'اختر أكلك المتاح الآن',
+                finderSub: 'أضف المكونات المتوفرة لديك ليتم ترتيب الوجبات تلقائياً من الأعلى تطابقاً.',
+                goalLoss: 'إنقاص الوزن (الرفع)', goalGain: 'زيادة الوزن (التخن)', goalHeight: 'دعم الطول والنمو', goalBalance: 'توازن عام',
+                inputPlaceholder: 'اكتب مكون مثل: بطاطس، أرز، لحمة مفرومة، جمبري، فراخ، بيض...',
+                addBtn: 'فحص وإضافة',
+                quickAllowedLabel: 'إضافة سريعة لمكونات مسموحة:',
+                quickForbiddenLabel: 'اختبار فوري لمكونات ممنوعة:',
+                selectedLabel: 'المكونات المضافة',
+                clearAll: 'مسح الكل',
+                goalBannerEyebrow: 'الهدف النشط',
+                mealsSectionTitle: 'الوجبات المتاحة لك',
+                mealsSortNote: 'مرتبة تلقائياً من الأكثر توفراً (مثال: 3 من 3 ثم 2 من 3)',
+                favOnlyBtn: 'المفضلة فقط', allMealsBtn: 'كل النتائج',
+                mealsCountSuffix: 'وجبة',
+                availableRatio: (m, t) => `متوفر ${m} من ${t}`,
+                allAvailableText: 'كل المكونات متوفرة',
+                missingLabel: 'ينقصك:',
+                viewRecipe: 'عرض الوصفة',
+                saveFav: 'حفظ في المفضلة', savedFav: 'محفوظة',
+                modalGoalHeading: 'توجيه يناسب هدفك (د. ضياء العوضي)',
+                modalIngredientsHeading: 'المكونات',
+                modalUpgradeHeading: 'إضافة لتظبيط الطعم',
+                modalStepsHeading: 'طريقة التحضير',
+                goalsEyebrow: 'بروتوكول د. ضياء العوضي',
+                goalsTitle: 'زيادة الوزن، إنقاص الوزن، ودعم الطول',
+                goalsSub: 'توصيات مباشرة ومبنية على قواعد نظام الطيبات دون أي تعارض.',
+                guideEyebrow: 'المرجع الكامل',
+                guideTitle: 'دليل المسموح والممنوع',
+                guideSub: 'ابحث في جميع الفئات الغذائية وتأكد من كل مكون قبل التحضير.',
+                guideSearchPlaceholder: 'ابحث عن مكون...',
+                gfAll: 'الكل', gfAllowed: 'مسموح', gfForbidden: 'ممنوع',
+                footerNote: 'جميع الوصفات خالية من الممنوعات. ترتيب ذكي حسب نسبة التوفر.',
+                authTitle: 'حسابك في طيبات app',
+                authSub: 'سجل دخولك لحفظ وصفاتك المفضلة وهدفك ومكونات مطبخك بأمان.',
+                authTabLogin: 'دخول', authTabSignup: 'حساب جديد',
+                authEmailLabel: 'البريد الإلكتروني', authPasswordLabel: 'كلمة المرور',
+                authSubmitLogin: 'تسجيل الدخول', authSubmitSignup: 'إنشاء حساب',
+                pwdWeak: 'قوة كلمة المرور: ضعيفة', pwdMed: 'قوة كلمة المرور: متوسطة', pwdStrong: 'قوة كلمة المرور: قوية',
+                profileTitle: 'حسابك الشخصي',
+                profileSyncStatus: 'تم تفعيل الحفظ السحابي الآمن.',
+                statFavLabel: 'الوصفات المفضلة', statPantryLabel: 'المكونات المحفوظة',
+                logoutBtn: 'تسجيل الخروج',
+                allowedBadge: 'مسموح', forbiddenBadge: 'ممنوع',
+                noSelectionHint: 'لم تقم بإضافة مكونات بعد. اضغط على أي مكون مسموح بالأعلى.'
+            },
+            en: {
+                logoLetter: 'T', logoBrand: 'Tayyibat', logoSub: 'Tayyibat Diet App',
+                nav: { home: 'Home', finder: 'Meal Finder', goals: 'Goals', guide: 'Guide', account: 'Account' },
+                langBtn: 'عربي', authLogin: 'Log In', authAccount: 'Account',
+                homeBadge: 'Strictly aligned with Dr. Diaa El-Awady’s guidance',
+                homeTitle: 'Pick your foods, ranked by highest match ratio',
+                homeSubtitle: 'A practical native-feel app showing only allowed recipes automatically sorted by availability (3 of 3 first, then 2 of 3, then 1 of 3).',
+                homeCtaPrimary: 'Open Meal Finder',
+                homeCtaSecondary: 'Health Goals',
+                marqueeHeading: 'Allowed Recipes Slideshow',
+                marqueeLink: 'View all',
+                pillarsEyebrow: '5 Core Pillars',
+                pillarsTitle: 'Dr. Diaa El-Awady’s Tayyibat Philosophy',
+                noticeTitle: 'Strict Exact-Word Validation',
+                noticeDesc: 'Potatoes, wild sea shrimp, and white rice are fully allowed. Chicken, eggs, duck, turkey, farmed fish, milk, wheat, tomatoes, onions, garlic, legumes, and leafy greens are strictly forbidden.',
+                noticeBtn: 'Open Full Guide',
+                finderEyebrow: 'Smart Meal Finder',
+                finderTitle: 'Choose Your Available Foods',
+                finderSub: 'Add what you have at home to rank matching meals automatically.',
+                goalLoss: 'Weight Loss', goalGain: 'Weight Gain', goalHeight: 'Height & Growth', goalBalance: 'General Balance',
+                inputPlaceholder: 'Type: potato, rice, minced beef, shrimp, chicken, egg...',
+                addBtn: 'Check & Add',
+                quickAllowedLabel: 'Quick-add allowed ingredients:',
+                quickForbiddenLabel: 'Test forbidden ingredients:',
+                selectedLabel: 'Selected Ingredients',
+                clearAll: 'Clear All',
+                goalBannerEyebrow: 'Active Goal',
+                mealsSectionTitle: 'Available Meals',
+                mealsSortNote: 'Automatically sorted by match ratio (e.g., 3 of 3 before 2 of 3)',
+                favOnlyBtn: 'Favorites Only', allMealsBtn: 'All Results',
+                mealsCountSuffix: 'meals',
+                availableRatio: (m, t) => `${m} of ${t} available`,
+                allAvailableText: 'All ingredients available',
+                missingLabel: 'Missing:',
+                viewRecipe: 'View Recipe',
+                saveFav: 'Save', savedFav: 'Saved',
+                modalGoalHeading: 'Goal Tip (Dr. Diaa El-Awady)',
+                modalIngredientsHeading: 'Ingredients',
+                modalUpgradeHeading: 'Flavor Upgrade',
+                modalStepsHeading: 'Preparation Steps',
+                goalsEyebrow: 'Dr. Diaa El-Awady Protocol',
+                goalsTitle: 'Weight Gain, Weight Loss & Height Support',
+                goalsSub: 'Direct, actionable guidance rooted in Tayyibat principles.',
+                guideEyebrow: 'Reference Guide',
+                guideTitle: 'Allowed vs Forbidden Guide',
+                guideSub: 'Search every food category before preparing your meal.',
+                guideSearchPlaceholder: 'Search an ingredient...',
+                gfAll: 'All', gfAllowed: 'Allowed', gfForbidden: 'Forbidden',
+                footerNote: '100% Tayyibat compliant recipes ranked by ingredient availability.',
+                authTitle: 'Your Tayyibat Account',
+                authSub: 'Sign in to securely save favorites, goals, and pantry items.',
+                authTabLogin: 'Log In', authTabSignup: 'Sign Up',
+                authEmailLabel: 'Email Address', authPasswordLabel: 'Password',
+                authSubmitLogin: 'Log In', authSubmitSignup: 'Create Account',
+                pwdWeak: 'Strength: Weak', pwdMed: 'Strength: Medium', pwdStrong: 'Strength: Strong',
+                profileTitle: 'Your Profile',
+                profileSyncStatus: 'Secure cloud persistence is active.',
+                statFavLabel: 'Saved Recipes', statPantryLabel: 'Saved Ingredients',
+                logoutBtn: 'Log Out',
+                allowedBadge: 'Allowed', forbiddenBadge: 'Forbidden',
+                noSelectionHint: 'No ingredients selected yet. Tap any allowed chip above.'
+            }
+        };
+
+        // 2. STRICT EXACT-WORD FORBIDDEN RULES
+        const FORBIDDEN_RULES = [
+            {
+                id: 'poultry',
+                keywords: ['فراخ', 'دجاج', 'فرخه', 'فرخة', 'بانيه', 'شيش طاووق', 'بط', 'اوز', 'إوز', 'وز', 'ديك رومي', 'رومي', 'chicken', 'poultry', 'duck', 'turkey', 'goose'],
+                title: { ar: 'الفراخ والدواجن (البط / الإوز / الرومي)', en: 'Chicken & Poultry (Duck / Goose / Turkey)' },
+                reason: { ar: 'ممنوعة تماماً في نظام الطيبات. البديل: اللحم البقري أو الضاني أو الجملي أو الحمام أو السمان.', en: 'Forbidden on Tayyibat. Alternative: beef, lamb, camel, pigeon, or quail.' }
+            },
+            {
+                id: 'eggs',
+                keywords: ['بيض', 'بيضه', 'بيضة', 'اومليت', 'أومليت', 'egg', 'eggs', 'omelette'],
+                title: { ar: 'البيض بجميع أشكاله', en: 'Eggs (All Forms)' },
+                reason: { ar: 'ممنوع تماماً في نظام الطيبات. البديل: الأجبان المعتقة (جودا، فلمنك، شيدر، كشكفال) أو اللحوم الحمراء.', en: 'Forbidden on Tayyibat. Alternative: aged cheeses (Gouda, Edam, Cheddar, Kashkaval) or red meat.' }
+            },
+            {
+                id: 'farmed_fish',
+                keywords: ['سمك مزارع', 'بلطي', 'بوري', 'قراميط', 'tilapia', 'mullet', 'farmed fish'],
+                title: { ar: 'سمك المزارع (بلطي / بوري)', en: 'Farmed Fish (Tilapia / Mullet)' },
+                reason: { ar: 'ممنوع في الطيبات. البديل: الأسماك البحرية والجمبري البحري الصيد الحر.', en: 'Forbidden on Tayyibat. Alternative: wild-caught sea fish and shrimp.' }
+            },
+            {
+                id: 'milk',
+                keywords: ['لبن', 'حليب', 'زبادي', 'رايب', 'قشطه', 'قشطة', 'قريش', 'جبنه قريش', 'جبنة قريش', 'milk', 'yogurt', 'cottage cheese'],
+                title: { ar: 'اللبن، الزبادي، والأجبان الطازجة', en: 'Milk, Yogurt & Fresh Cheeses' },
+                reason: { ar: 'ممنوعة في الطيبات. البديل: الأجبان المعتقة وكريمة الطهي الطبيعية وحليب جوز الهند أو اللوز.', en: 'Forbidden. Alternative: aged cheeses, pure cooking cream, almond/coconut milk.' }
+            },
+            {
+                id: 'wheat',
+                keywords: ['قمح', 'دقيق', 'دقيق ابيض', 'طحين', 'مكرونه', 'مكرونة', 'wheat', 'white flour', 'pasta'],
+                title: { ar: 'القمح والمكرونة العادية', en: 'Wheat & Regular Pasta' },
+                reason: { ar: 'ممنوعة. البديل: الأرز الأبيض، البطاطس، أو مكرونة خالية من الجلوتين.', en: 'Forbidden. Alternative: white rice, potatoes, or gluten-free pasta.' }
+            },
+            {
+                id: 'veggies_legumes',
+                keywords: ['طماطم', 'قوطه', 'قوطة', 'صلصه', 'صلصة', 'كاتشب', 'بصل', 'ثوم', 'توم', 'فول', 'عدس', 'حمص', 'لوبيا', 'بقوليات', 'جرجير', 'سبانخ', 'ملوخية', 'خس', 'ورقيات', 'tomato', 'tomatoes', 'onion', 'onions', 'garlic', 'legumes', 'beans', 'lentils', 'chickpeas', 'spinach', 'lettuce', 'leafy greens'],
+                title: { ar: 'الطماطم، البصل، الثوم، البقوليات، أو الورقيات', en: 'Tomatoes, Onions, Garlic, Legumes or Leafy Greens' },
+                reason: { ar: 'ممنوعة في نظام الطيبات لراحة الجهاز الهضمي. البديل: البطاطس، الأرز، والبهارات الجافة البسيطة.', en: 'Forbidden on Tayyibat. Alternative: potatoes, white rice, and simple dry spices.' }
+            }
+        ];
+
+        // 3. ALLOWED INGREDIENTS
+        const ALLOWED_INGREDIENTS = [
+            { id: 'rice', ar: 'أرز أبيض', en: 'White Rice', aliases: ['رز', 'ارز', 'أرز', 'أرز أبيض', 'rice'] },
+            { id: 'potato', ar: 'بطاطس', en: 'Potatoes', aliases: ['بطاطس', 'potato', 'potatoes'] },
+            { id: 'sweet_potato', ar: 'بطاطا', en: 'Sweet Potato', aliases: ['بطاطا', 'sweet potato'] },
+            { id: 'minced_beef', ar: 'لحمة مفرومة', en: 'Minced Beef', aliases: ['لحمة مفرومة', 'لحم مفروم', 'مفرومة', 'minced beef', 'ground beef'] },
+            { id: 'red_meat', ar: 'لحم بقري / ضاني', en: 'Beef / Lamb', aliases: ['لحمة', 'لحم', 'بقري', 'ستيك', 'ضاني', 'beef', 'lamb', 'steak'] },
+            { id: 'liver', ar: 'كبدة بقري', en: 'Beef Liver', aliases: ['كبدة', 'كبده', 'كبدة بقري', 'liver'] },
+            { id: 'wild_fish', ar: 'سمك بحري', en: 'Wild Sea Fish', aliases: ['سمك', 'سمك بحري', 'sea fish', 'wild fish'] },
+            { id: 'wild_shrimp', ar: 'جمبري بحري', en: 'Wild Sea Shrimp', aliases: ['جمبري', 'جمبري بحري', 'shrimp', 'prawns'] },
+            { id: 'pigeon', ar: 'حمام / سمان', en: 'Pigeon / Quail', aliases: ['حمام', 'سمان', 'pigeon', 'quail'] },
+            { id: 'aged_cheese', ar: 'جبن معتق (جودا/شيدر)', en: 'Aged Cheese', aliases: ['جبن', 'جبنة', 'جودا', 'شيدر', 'فلمنك', 'كشكفال', 'cheese', 'gouda', 'cheddar'] },
+            { id: 'ghee_butter', ar: 'سمن بلدي / زبدة', en: 'Ghee / Butter', aliases: ['سمن', 'سمنة', 'زبدة', 'ghee', 'butter'] },
+            { id: 'cream', ar: 'كريمة طهي', en: 'Cooking Cream', aliases: ['كريمة', 'كريمة طهي', 'cream'] },
+            { id: 'white_toast', ar: 'توست أبيض', en: 'White Toast', aliases: ['توست', 'توست أبيض', 'toast'] },
+            { id: 'gf_pasta', ar: 'مكرونة خالية جلوتين', en: 'GF Pasta', aliases: ['مكرونة خالية من الجلوتين', 'gf pasta'] },
+            { id: 'banana', ar: 'موز', en: 'Banana', aliases: ['موز', 'banana'] },
+            { id: 'dates', ar: 'تمر', en: 'Dates', aliases: ['تمر', 'بلح', 'dates'] },
+            { id: 'almond_milk', ar: 'حليب لوز / جوز هند', en: 'Almond/Coconut Milk', aliases: ['حليب لوز', 'حليب جوز هند', 'almond milk', 'coconut milk'] }
+        ];
+
+        const FORBIDDEN_TEST_CHIPS = [
+            { ar: 'فراخ', en: 'Chicken' },
+            { ar: 'بيض', en: 'Eggs' },
+            { ar: 'طماطم', en: 'Tomatoes' },
+            { ar: 'لبن', en: 'Milk' },
+            { ar: 'بط', en: 'Duck' }
+        ];
+
+        // 4. 18 AUTHENTIC TAYYIBAT RECIPES
+        const MEALS_DB = [
+            {
+                id: 'r1', image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['rice', 'minced_beef', 'ghee_butter'],
+                title: { ar: 'أرز بالشعرية واللحمة المفرومة', en: 'Rice with Minced Beef & Ghee' },
+                advice: {
+                    loss: { ar: 'اكتفِ بـ 4 ملاعق أرز وركز على اللحمة المفرومة ضمن وجبتك الرئيسية.', en: 'Keep rice to 4 tbsp and focus on protein in your main meal.' },
+                    gain: { ar: 'طبق مشبع مع ملعقة سمن بلدي إضافية على الوجه لرفع السعرات.', en: 'Enjoy a generous bowl topped with extra natural ghee.' },
+                    height: { ar: 'بروتين حيواني كامل يدعم بناء العضلات والهرمونات.', en: 'Complete animal protein supporting muscles and hormones.' },
+                    balance: { ar: 'وجبة متوازنة وسهلة الهضم بدون طماطم أو بصل.', en: 'Balanced, easy-to-digest meal without tomatoes or onions.' }
+                },
+                upgrade: { ar: 'أضف كريمة طهي مخففة أو رشة فلفل أسود مطحون طازجاً.', en: 'Add a splash of cooking cream or freshly cracked black pepper.' },
+                steps: { ar: ['شوّح اللحمة المفرومة في السمن البلدي مع ملح وفلفل أسود.', 'أضف الأرز الأبيض المغسول والماء الساخن.', 'اتركه على نار هادئة حتى يتشرب تماماً وينضج.'], en: ['Brown minced beef in ghee with salt and black pepper.', 'Add rinsed white rice and hot water.', 'Simmer covered on low heat until tender.'] }
+            },
+            {
+                id: 'r2', image: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['red_meat', 'potato', 'ghee_butter'],
+                title: { ar: 'ستيك بقري مع بطاطس محمرة بالسمن البلدي', en: 'Beef Steak with Ghee-Roasted Potatoes' },
+                advice: {
+                    loss: { ar: 'شريحة لحم مشبعة مع 5 قطع بطاطس مشوية فقط.', en: 'Satiating steak with a modest side of potatoes.' },
+                    gain: { ar: 'زود البطاطس المحمرة واسكب فوقها زبدة السواء الذائبة.', en: 'Add generous potatoes and baste with melted butter.' },
+                    height: { ar: 'غني بالحديد والزنك والأحماض الأمينية الكاملة.', en: 'Rich in bioavailable iron, zinc, and amino acids.' },
+                    balance: { ar: 'وجبة كلاسيكية في نظام الطيبات تشبع لساعات طويلة.', en: 'A classic Tayyibat meal providing lasting satiety.' }
+                },
+                upgrade: { ar: 'ذوّب شريحة جبنة جودا معتقة فوق البطاطس الساخنة.', en: 'Melt aged Gouda cheese over the hot potatoes.' },
+                steps: { ar: ['تبّل الستيك بملح وفلفل أسود واشوه في السمن البلدي.', 'حمّر البطاطس في السمن البلدي حتى تصبح ذهبية.', 'قدمهما ساخنين معاً.'], en: ['Season steak with salt and pepper and sear in ghee.', 'Crisp potato wedges in ghee until golden.', 'Serve hot together.'] }
+            },
+            {
+                id: 'r3', image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['red_meat', 'potato', 'ghee_butter'],
+                title: { ar: 'طاجن لحمة بالبطاطس بدون طماطم', en: 'Beef & Potato Casserole (No Tomato)' },
+                advice: {
+                    loss: { ar: 'ركز على قطع اللحم والمرقة الصافية وتقليل البطاطس.', en: 'Prioritize tender beef and light broth with modest potatoes.' },
+                    gain: { ar: 'وجبة ممتازة لزيادة الوزن مع الأرز الأبيض الجانبي.', en: 'Great for weight gain alongside steamed white rice.' },
+                    height: { ar: 'مرق اللحم الطبيعي مع البروتين يعززان صحة العظام.', en: 'Natural beef broth and protein nourish bones.' },
+                    balance: { ar: 'مريح جداً للمعدة لخلوه من الطماطم والبصل والثوم.', en: 'Very gentle on digestion with zero tomatoes or onions.' }
+                },
+                upgrade: { ar: 'أضف كريمة طهي في آخر 10 دقائق داخل الفرن.', en: 'Stir in cooking cream during the last 10 minutes of baking.' },
+                steps: { ar: ['اسلق اللحم نصف سلقة مع ملح وفلفل أسود وحبهان.', 'انقل اللحم ومكعبات البطاطس في طاجن مع المرق وملعقة سمن.', 'أدخله الفرن حتى ينضج ويتحمر.'], en: ['Simmer beef halfway with salt, pepper, and cardamom.', 'Transfer beef, potatoes, broth, and ghee to a casserole.', 'Bake until tender and lightly browned.'] }
+            },
+            {
+                id: 'r4', image: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['wild_shrimp', 'ghee_butter', 'rice'],
+                title: { ar: 'جمبري بحري بالزبدة والليمون مع الأرز', en: 'Wild Sea Shrimp in Butter & Lemon' },
+                advice: {
+                    loss: { ar: 'خيار خفيف وعالي البروتين ومثالي لإنقاص الوزن.', en: 'Light, high-protein seafood ideal for weight loss.' },
+                    gain: { ar: 'أضف كريمة الطهي مع الزبدة لزيادة السعرات الصحية.', en: 'Add cooking cream with butter for extra healthy calories.' },
+                    height: { ar: 'مصدر ممتاز للزنك واليود والبروتين البحري.', en: 'Excellent source of zinc, iodine, and marine protein.' },
+                    balance: { ar: 'سريع التحضير ومنعش وخفيف على الهضم.', en: 'Quick, refreshing, and gentle on digestion.' }
+                },
+                upgrade: { ar: 'أضف كريمة الطهي ورشة كمون في آخر دقيقتين.', en: 'Finish with cooking cream and a pinch of cumin.' },
+                steps: { ar: ['شوّح الجمبري البحري في الزبدة 4 دقائق.', 'أضف عصرة ليمون وملح وفلفل وكمون.', 'قدّمه مع الأرز الأبيض.'], en: ['Sauté wild shrimp in butter for 4 minutes.', 'Finish with lemon juice, salt, pepper, and cumin.', 'Serve with white rice.'] }
+            },
+            {
+                id: 'r5', image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['wild_fish', 'rice', 'ghee_butter'],
+                title: { ar: 'سمك بحري مشوي مع أرز أبيض', en: 'Grilled Wild Sea Fish & White Rice' },
+                advice: {
+                    loss: { ar: 'مثالي مع الصيام المتقطع لتجنب الجوع السريع.', en: 'Ideal during intermittent fasting for steady fullness.' },
+                    gain: { ar: 'اسكب الزبدة الذائبة على السمك وزد حصة الأرز.', en: 'Drizzle melted butter over the fish and increase rice.' },
+                    height: { ar: 'أوميجا 3 وفسفور أساسيان للنمو والتركيز.', en: 'Omega-3 and phosphorus vital for growth and focus.' },
+                    balance: { ar: 'وجبة نقية 100% من صيد البحر الحر.', en: 'Clean wild-caught protein paired with white rice.' }
+                },
+                upgrade: { ar: 'تبّله بالكمون والكزبرة الجافة وعصرة ليمون طازجة.', en: 'Season with cumin, dry coriander, and fresh lemon.' },
+                steps: { ar: ['تبّل السمك البحري بالملح والكمون.', 'اشوه في الفرن أو على الجريل مع مسحة زبدة.', 'قدّمه مع الأرز الأبيض المفلفل.'], en: ['Season wild sea fish with salt and cumin.', 'Grill or bake with a brush of butter.', 'Serve with steamed white rice.'] }
+            },
+            {
+                id: 'r6', image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['white_toast', 'aged_cheese', 'ghee_butter'],
+                title: { ar: 'ساندوتش توست أبيض بالجبن الجودا والزبدة', en: 'White Toast with Aged Gouda & Butter' },
+                advice: {
+                    loss: { ar: 'شريحة واحدة مشبعة مع كوب شاي أو قهوة بدون سكر.', en: 'One satiating slice paired with unsweetened tea or coffee.' },
+                    gain: { ar: 'ممتاز لزيادة الوزن بسهولة مع طبقة وفيرة من الجودا والزبدة.', en: 'Easy weight-gain option with generous Gouda and butter.' },
+                    height: { ar: 'الجبنة المعتقة غنية بالكالسيوم الطبيعي والدهون المفيدة.', en: 'Aged cheese delivers natural calcium and healthy fats.' },
+                    balance: { ar: 'فطور سريع أو عشاء خفيف متوافق مع الطيبات.', en: 'Quick, Tayyibat-friendly breakfast or light meal.' }
+                },
+                upgrade: { ar: 'حمّص التوست على الطاسة بالزبدة حتى تذوب الجبنة.', en: 'Toast in a buttered skillet until the cheese melts.' },
+                steps: { ar: ['ادهن شرائح التوست بالزبدة الطبيعية.', 'ضع شرائح الجبن الجودا المعتق.', 'حمّص الساندوتش قليلاً وقدمه دافئاً.'], en: ['Spread natural butter onto white toast.', 'Layer slices of aged Gouda cheese.', 'Toast lightly until melted and crisp.'] }
+            },
+            {
+                id: 'r7', image: 'https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['minced_beef', 'potato', 'ghee_butter'],
+                title: { ar: 'كفتة مشوية مع بطاطس بيوريه', en: 'Grilled Kofta with Mashed Potatoes' },
+                advice: {
+                    loss: { ar: 'ركز على الكفتة المشوية مع 3 ملاعق بطاطس بيوريه.', en: 'Focus on kofta with 3 tbsp of mashed potatoes.' },
+                    gain: { ar: 'أضف كريمة طهي وزبدة لهرس البطاطس بسعرات عالية.', en: 'Whip potatoes with cooking cream and extra butter.' },
+                    height: { ar: 'بروتين حيواني سهل الامتصاص ويدعم القوة العضلية.', en: 'Bioavailable protein supporting lean strength.' },
+                    balance: { ar: 'وجبة عائلية لذيذة بدون بصل أو بقدونس.', en: 'Family-favorite meal made without onion or parsley.' }
+                },
+                upgrade: { ar: 'أضف رشة جبنة شيدر معتقة فوق البطاطس الساخنة.', en: 'Top hot mashed potatoes with grated aged cheddar.' },
+                steps: { ar: ['تبّل اللحمة المفرومة بالملح والفلفل الأسود وشكّلها أصابع.', 'اشوها في الفرن أو على الشواية.', 'اسلق البطاطس واهرسها بالزبدة وقدّمها بجانب الكفتة.'], en: ['Season minced beef with salt and pepper and shape kofta.', 'Grill or bake until cooked through.', 'Mash boiled potatoes with butter and serve together.'] }
+            },
+            {
+                id: 'r8', image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['liver', 'rice', 'ghee_butter'],
+                title: { ar: 'أرز أبيض بالكبدة البقري والسمن البلدي', en: 'White Rice with Sautéed Beef Liver' },
+                advice: {
+                    loss: { ar: 'غنية بالبروتين والحديد وتشبع جداً بكمية أرز قليلة.', en: 'High iron and protein keeping you full with less rice.' },
+                    gain: { ar: 'ارفع حصة الأرز والسمن البلدي لزيادة الوزن الصحية.', en: 'Increase rice and ghee for healthy caloric surplus.' },
+                    height: { ar: 'من أقوى الأطعمة لدعم النمو والهرمونات والحديد.', en: 'One of the strongest foods for growth, iron, and hormones.' },
+                    balance: { ar: 'وجبة مغذية وسريعة التحضير في أقل من 15 دقيقة.', en: 'Nutrient-dense meal ready in under 15 minutes.' }
+                },
+                upgrade: { ar: 'أضف عصرة ليمون ورشة كمون بعد إطفاء النار.', en: 'Finish with lemon juice and cumin off the heat.' },
+                steps: { ar: ['قطّع الكبدة شرائح رفيعة واشوّحها سريعاً في سمن ساخن.', 'تبّلها بالملح والفلفل والكمون.', 'قدّمها فوق الأرز الأبيض الساخن.'], en: ['Slice liver thinly and flash-sear in hot ghee.', 'Season with salt, pepper, and cumin.', 'Serve over steaming white rice.'] }
+            },
+            {
+                id: 'r9', image: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['pigeon', 'rice', 'ghee_butter'],
+                title: { ar: 'حمام مشوي محشي أرز أبيض', en: 'Roasted Pigeon Stuffed with Rice' },
+                advice: {
+                    loss: { ar: 'ركز على اللحم وخفف الأرز المحشي.', en: 'Enjoy the lean meat and go light on the stuffing.' },
+                    gain: { ar: 'وجبة تقليدية فاخرة وغنية جداً لدعم زيادة الوزن.', en: 'Traditional rich meal supporting healthy weight gain.' },
+                    height: { ar: 'بروتين مسموح بديل عن الفراخ والبط الممنوعين.', en: 'Allowed poultry alternative to forbidden chicken and duck.' },
+                    balance: { ar: 'مثالي للعزومات والوجبات الأسبوعية المميزة.', en: 'Ideal for special weekend meals.' }
+                },
+                upgrade: { ar: 'ادهن الوجه بسمن بلدي قبل التحمير في الفرن.', en: 'Brush with natural ghee before roasting.' },
+                steps: { ar: ['تبّل الأرز نصف المطهو بالملح والفلفل الأسود والسمن.', 'احشِ الحمام واسلقه ثم حمّره بالسمن في الفرن.', 'قدّمه ساخناً.'], en: ['Season parboiled rice with salt, pepper, and ghee.', 'Stuff pigeon, simmer, and roast in ghee until crisp.', 'Serve hot.'] }
+            },
+            {
+                id: 'r10', image: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['gf_pasta', 'cream', 'aged_cheese'],
+                title: { ar: 'مكرونة خالية جلوتين بصوص الكريمة والشيدر', en: 'Gluten-Free Pasta with Cheddar Cream' },
+                advice: {
+                    loss: { ar: 'وجبة عرضية بحصة صغيرة ومعتدلة من الصوص.', en: 'Enjoy occasionally in a small, light-sauce portion.' },
+                    gain: { ar: 'ممتازة جداً لزيادة الوزن بفضل الكريمة والشيدر المعتق.', en: 'Excellent for weight gain thanks to cream and aged cheddar.' },
+                    height: { ar: 'الكالسيوم من الشيدر المعتق مع طاقة سريعة للنشاط.', en: 'Aged cheddar calcium plus clean energy for activity.' },
+                    balance: { ar: 'بديل آمن للمكرونة بالقمح الممنوعة.', en: 'Safe alternative to forbidden wheat pasta.' }
+                },
+                upgrade: { ar: 'أضف رشة فلفل أسود وزبدة قبل التقديم مباشرة.', en: 'Finish with black pepper and a knob of butter.' },
+                steps: { ar: ['اسلق المكرونة الخالية من الجلوتين في ماء مملح.', 'سخّن كريمة الطهي وأذب فيها الجبن الشيدر المعتق.', 'قلّب المكرونة في الصوص وقدّمها فوراً.'], en: ['Boil GF pasta in salted water.', 'Warm cooking cream and melt aged cheddar.', 'Toss pasta in sauce and serve immediately.'] }
+            },
+            {
+                id: 'r11', image: 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['banana', 'dates', 'almond_milk'],
+                title: { ar: 'سموذي موز وتمر وحليب لوز', en: 'Banana, Date & Almond Milk Smoothie' },
+                advice: {
+                    loss: { ar: 'يفضل تجنب الفواكه السكرية أو تقليلها جداً أثناء التخسيس.', en: 'Keep sweet fruits minimal when focusing on weight loss.' },
+                    gain: { ar: 'من أقوى مشروبات زيادة الوزن الطبيعية في نظام الطيبات.', en: 'Top natural weight-gain drink on the Tayyibat diet.' },
+                    height: { ar: 'طاقة نظيفة وبوتاسيوم قبل التمرين (تجنبه قبل النوم).', en: 'Great pre-workout energy (avoid right before bedtime).' },
+                    balance: { ar: 'مشروب طبيعي بدون سكر مضاف أو حليب بقري.', en: 'Natural drink with zero refined sugar or cow milk.' }
+                },
+                upgrade: { ar: 'استبدل حليب اللوز بحليب جوز الهند لقوام أغنى.', en: 'Swap almond milk for coconut milk for extra richness.' },
+                steps: { ar: ['ضع الموز والتمر وحليب اللوز البارد في الخلاط.', 'اخلط حتى تحصل على قوام ناعم وكريمي.', 'قدّمه مباشرة.'], en: ['Combine banana, pitted dates, and chilled almond milk.', 'Blend until smooth and creamy.', 'Serve immediately.'] }
+            },
+            {
+                id: 'r12', image: 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['sweet_potato', 'ghee_butter'],
+                title: { ar: 'بطاطا مشوية بالزبدة الطبيعية', en: 'Roasted Sweet Potato with Butter' },
+                advice: {
+                    loss: { ar: 'حبة صغيرة واحدة فقط ضمن وجبة رئيسية.', en: 'Stick to one small piece alongside a main meal.' },
+                    gain: { ar: 'وجبة دافئة ممتازة لزيادة الوزن مع الزبدة الطبيعية.', en: 'Warm, calorie-friendly option with natural butter.' },
+                    height: { ar: 'غنية بالفيتامينات والطاقة النظيفة للنشاط البدني.', en: 'Provides clean vitamins and energy for physical activity.' },
+                    balance: { ar: 'تحلية طبيعية دافئة ومسموحة في نظام الطيبات.', en: 'Warm, natural Tayyibat-approved sweet treat.' }
+                },
+                upgrade: { ar: 'أضف رشة قرفة طبيعية وملعقة سمن بلدي ذائبة.', en: 'Sprinkle cinnamon with a drizzle of melted ghee.' },
+                steps: { ar: ['اشوِ البطاطا في الفرن على 200 درجة حتى تلين.', 'افتحها وأضف الزبدة الطبيعية الساخنة.', 'قدّمها دافئة.'], en: ['Roast sweet potato at 200°C until fork-tender.', 'Split open and add natural butter.', 'Serve warm.'] }
+            },
+            {
+                id: 'r13', image: 'https://images.unsplash.com/photo-1618449840665-9ed506d73a34?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['potato', 'minced_beef', 'aged_cheese'],
+                title: { ar: 'صينية بطاطس بيوريه باللحمة والجبن المعتق', en: 'Mashed Potato Bake with Beef & Cheese' },
+                advice: {
+                    loss: { ar: 'حصة معتدلة غنية بالبروتين لشبع يدوم ساعات.', en: 'Moderate protein-rich portion for lasting satiety.' },
+                    gain: { ar: 'أضف طبقة وفيرة من الجبنة الشيدر وكريمة الطهي.', en: 'Top generously with cheddar and cooking cream.' },
+                    height: { ar: 'كالسيوم الجبنة مع بروتين اللحم يدعمان بناء العظام.', en: 'Cheese calcium paired with beef protein supports bones.' },
+                    balance: { ar: 'وجبة غنية ومريحة للجهاز الهضمي.', en: 'Comforting, easy-to-digest casserole.' }
+                },
+                upgrade: { ar: 'أضف ملعقة كريمة طهي لهرس البطاطس.', en: 'Whip a spoonful of cream into the potatoes.' },
+                steps: { ar: ['اهرس البطاطس المسلوقة بالزبدة.', 'ضع طبقة لحمة مفرومة مشوحة بالملح والفلفل.', 'غطِّها بالبطاطس والجبن المعتق وحمّرها في الفرن.'], en: ['Mash boiled potatoes with butter.', 'Layer browned minced beef underneath.', 'Top with potatoes and aged cheese, then bake.'] }
+            },
+            {
+                id: 'r14', image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['rice', 'cream', 'aged_cheese'],
+                title: { ar: 'ريزوتو أرز أبيض بكريمة الطهي والجبن', en: 'Creamy White Rice with Aged Cheese' },
+                advice: {
+                    loss: { ar: 'يفضل تقليل الكمية والاكتفاء بها كإضافة جانبية.', en: 'Enjoy in a small side portion.' },
+                    gain: { ar: 'وجبة مثالية لرفع السعرات النظيفة بسهولة.', en: 'Ideal dish for clean calorie surplus.' },
+                    height: { ar: 'كالسيوم الجبن المعتق مع طاقة الأرز الأبيض.', en: 'Aged cheese calcium paired with rice energy.' },
+                    balance: { ar: 'طبق كريمي بسيط وسريع التحضير.', en: 'Simple, quick creamy side dish.' }
+                },
+                upgrade: { ar: 'أضف شرائح لحم مشوي أو جمبري بحري على الوجه.', en: 'Top with seared steak slices or wild shrimp.' },
+                steps: { ar: ['اسلق الأرز الأبيض حتى يقترب من النضج.', 'أضف كريمة الطهي والجبن المعتق المبشور.', 'قلّب على نار هادئة حتى يصبح كريمياً.'], en: ['Cook white rice until nearly tender.', 'Stir in cooking cream and grated aged cheese.', 'Simmer gently until creamy.'] }
+            },
+            {
+                id: 'r15', image: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['wild_shrimp', 'potato', 'ghee_butter'],
+                title: { ar: 'طاجن جمبري بحري بالبطاطس والزبدة', en: 'Wild Shrimp & Potato Butter Bake' },
+                advice: {
+                    loss: { ar: 'بروتين بحري خفيف مع مكعبات بطاطس محدودة.', en: 'Light marine protein with modest potato cubes.' },
+                    gain: { ar: 'أضف كريمة طهي وزبدة إضافية داخل الطاجن.', en: 'Add cooking cream and extra butter to the bake.' },
+                    height: { ar: 'غني بالزنك واليود والبروتين البحري.', en: 'Rich in zinc, iodine, and wild protein.' },
+                    balance: { ar: 'نكهة بحرية غنية بدون أي بصل أو ثوم.', en: 'Rich seafood flavor with zero onion or garlic.' }
+                },
+                upgrade: { ar: 'أضف عصرة ليمون ورشة كمون قبل التقديم.', en: 'Finish with lemon juice and cumin before serving.' },
+                steps: { ar: ['اسلق مكعبات البطاطس نصف سلقة.', 'رتّبها في طاجن مع الجمبري البحري والزبدة والكمون.', 'أدخله الفرن 12 دقيقة حتى ينضج.'], en: ['Parboil potato cubes briefly.', 'Arrange in a dish with shrimp, butter, and cumin.', 'Bake for 12 minutes until tender.'] }
+            },
+            {
+                id: 'r16', image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['red_meat', 'rice', 'aged_cheese'],
+                title: { ar: 'فتة أرز أبيض باللحم البقري والجبن المعتق', en: 'White Rice Bowl with Beef & Aged Cheese' },
+                advice: {
+                    loss: { ar: 'اجعل اللحم أكثر من الأرز وتجنب الإضافات الدسمة.', en: 'Keep meat generous and rice modest.' },
+                    gain: { ar: 'وجبة عالية الطاقة والبروتين والكالسيوم.', en: 'High-energy, protein, and calcium meal.' },
+                    height: { ar: 'ممتازة لدعم النمو العضلي وصحة العظام.', en: 'Excellent for muscle and bone support.' },
+                    balance: { ar: 'مشبعة ولذيذة وسهلة التحضير يومياً.', en: 'Filling, tasty, and easy to make daily.' }
+                },
+                upgrade: { ar: 'اسكب ملعقة من مرق اللحم الساخن فوق الأرز.', en: 'Spoon hot beef broth over the rice.' },
+                steps: { ar: ['حضّر الأرز الأبيض المفلفل.', 'ضع فوقه قطع اللحم المطهو بالملح والفلفل.', 'أضف رشة جبن معتق مبشور وقدّمه ساخناً.'], en: ['Prepare fluffy white rice.', 'Top with tender seasoned beef pieces.', 'Finish with grated aged cheese and serve hot.'] }
+            },
+            {
+                id: 'r17', image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['wild_fish', 'potato', 'cream'],
+                title: { ar: 'فيليه سمك بحري بصوص الكريمة والبطاطس', en: 'Wild Fish Fillet in Cream with Potatoes' },
+                advice: {
+                    loss: { ar: 'قلّل الكريمة واستبدلها بعصرة ليمون وكمون.', en: 'Keep cream light and add fresh lemon and cumin.' },
+                    gain: { ar: 'وجبة ممتازة لزيادة الوزن بسهولة.', en: 'Great rich seafood meal for weight gain.' },
+                    height: { ar: 'أوميجا 3 والفسفور والكالسيوم في طبق واحد.', en: 'Omega-3, phosphorus, and calcium in one plate.' },
+                    balance: { ar: 'مذاق فاخر بخطوات بسيطة للغاية.', en: 'Restaurant-quality taste with simple steps.' }
+                },
+                upgrade: { ar: 'أضف رشة فلفل أسود مطحون طازجاً فوق الصوص.', en: 'Top with freshly cracked black pepper.' },
+                steps: { ar: ['اشوِ فيليه السمك البحري مع الملح والكمون.', 'اسلق البطاطس وقدّمها بجانبه.', 'اسكب كريمة الطهي الدافئة فوق السمك والبطاطس.'], en: ['Roast wild fish fillet with salt and cumin.', 'Boil potatoes and plate alongside.', 'Pour warmed cooking cream over both.'] }
+            },
+            {
+                id: 'r18', image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80',
+                ingredients: ['aged_cheese', 'ghee_butter', 'potato'],
+                title: { ar: 'بطاطس محمرة مقرمشة مغطاة بالجبن المعتق', en: 'Crispy Butter Potatoes with Melted Cheese' },
+                advice: {
+                    loss: { ar: 'وجبة خفيفة بكمية صغيرة عند الجوع الحقيقي فقط.', en: 'Enjoy a small portion only when truly hungry.' },
+                    gain: { ar: 'ممتازة جداً كوجبة غنية بالسعرات لزيادة الوزن.', en: 'Calorie-dense side or meal for weight gain.' },
+                    height: { ar: 'غنية بالكالسيوم والدهون النظيفة المفيدة.', en: 'Rich in natural calcium and clean fats.' },
+                    balance: { ar: 'بديل صحي ومشبع عن المقرمشات الجاهزة.', en: 'Clean, satiating alternative to packaged snacks.' }
+                },
+                upgrade: { ar: 'أضف لحمة مفرومة مشوحة لتحويلها لوجبة رئيسية متكاملة.', en: 'Top with browned minced beef for a complete meal.' },
+                steps: { ar: ['حمّر مكعبات البطاطس في الزبدة أو السمن البلدي.', 'ضع فوقها الجبن الشيدر أو الجودا المعتق.', 'أدخلها تحت الشواية دقيقتين حتى تذوب الجبنة.'], en: ['Crisp potato cubes in butter or ghee.', 'Top generously with aged cheddar or Gouda.', 'Broil 2 minutes until bubbly.'] }
+            }
+        ];
+
+        // 5. DR. DIAA EL-AWADY'S 5 CORE PILLARS
+        const PILLARS = [
+            { n: '01', ar: ['التوقف عن الممنوعات', 'الخطوة الأولى لإراحة الجهاز الهضمي ووقف الالتهاب الداخلي.'], en: ['Stop Forbidden Foods', 'First step to calm digestion and reduce internal inflammation.'] },
+            { n: '02', ar: ['الالتزام بالوجبات المشبعة', 'تناول وجبات غنية بالبروتين والدهون الطبيعية عند الجوع الحقيقي فقط.'], en: ['Satiating Meals', 'Eat protein and clean-fat meals only when truly hungry.'] },
+            { n: '03', ar: ['عدم الأكل بين الوجبات', 'إعطاء الجسم فرصة للهضم الكامل وحرق الطاقة المخزنة.'], en: ['Zero Snacking', 'Allow full digestion and natural fat utilization between meals.'] },
+            { n: '04', ar: ['الصبر والاستمرارية', 'التعافي والنتائج المستدامة تأتي بالالتزام الهادئ واليومي.'], en: ['Patience & Consistency', 'Lasting results come from calm, consistent daily habits.'] },
+            { n: '05', ar: ['التركيز على المسموحات', 'التنويع في اللحوم الحمراء والبحريات والأجبان المعتقة والأرز والبطاطس.'], en: ['Focus on Allowed Foods', 'Enjoy variety across red meat, wild seafood, aged cheeses, rice, and potatoes.'] }
+        ];
+
+        // 6. HEALTH GOALS (STRICTLY DR. DIAA EL-AWADY)
+        const GOALS_CARDS = [
+            {
+                image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80',
+                title: { ar: 'زيادة الوزن (التخن)', en: 'Weight Gain Protocol' },
+                points: {
+                    ar: ['التركيز على النشويات المسموحة: الأرز الأبيض، البطاطس، والتوست الأبيض.', 'تناول الأجبان المعتقة بانتظام (جودا، فلمنك، شيدر، كشكفال).', 'الاعتماد على اللحوم الحمراء مع السمن البلدي والزبدة وزيت الزيتون.', 'إضافة الفواكه الحلوة المسموحة مثل الموز، المانجو، التمر، والتين.'],
+                    en: ['Focus on allowed carbs: white rice, potatoes, and white toast.', 'Eat naturally aged cheeses regularly (Gouda, Edam, Cheddar, Kashkaval).', 'Pair red meat with natural ghee, butter, and olive oil.', 'Include allowed sweet fruits: bananas, mangoes, dates, and figs.']
+                }
+            },
+            {
+                image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=800&q=80',
+                title: { ar: 'إنقاص الوزن (الرفع)', en: 'Weight Loss Protocol' },
+                points: {
+                    ar: ['تطبيق الصيام المتقطع وتناول 1 إلى 2 وجبة مشبعة عند الجوع الحقيقي فقط.', 'تجنب الأكل بين الوجبات تماماً (المربع الذهبي).', 'تقليل النشويات والسكريات والتركيز على البروتين المسموح (لحم أحمر، سمك بحري، حمام، سمان).', 'استخدام دهون صحية معتدلة لزيادة الشبع.'],
+                    en: ['Practice intermittent fasting with 1-2 satiating meals only when truly hungry.', 'Strictly avoid snacking between meals.', 'Reduce carbs and sugars; prioritize red meat, wild fish, pigeon, and quail.', 'Use moderate healthy fats for sustained fullness.']
+                }
+            },
+            {
+                image: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=800&q=80',
+                title: { ar: 'دعم الطول والنمو', en: 'Height & Growth Support' },
+                points: {
+                    ar: ['الأولوية للبروتين الحيواني عالي القيمة: اللحوم الحمراء، الكبدة البقري، والأسماك البحرية.', 'تناول الأجبان المعتقة الغنية بالكالسيوم والدهون لدعم إنتاج الهرمونات.', 'تقليل السكريات قبل النوم للحفاظ على إفراز هرمون النمو الطبيعي.', 'النوم العميق المبكر يومياً مع ممارسة تمارين الإطالة.'],
+                    en: ['Prioritize bioavailable protein: red meat, beef liver, and wild sea fish.', 'Eat calcium- and fat-rich aged cheeses to support hormone production.', 'Minimize sugar before bedtime to protect natural growth hormone release.', 'Maintain early, deep sleep alongside regular stretching.']
+                }
+            }
+        ];
+
+        // 7. GUIDE ITEMS
+        const GUIDE_ITEMS = [
+            { cat: { ar: 'البروتينات', en: 'Proteins' }, status: 'allowed', ar: 'اللحوم الحمراء (بقري، ضاني، جملي)', en: 'Red Meat (Beef, Lamb, Camel)' },
+            { cat: { ar: 'البروتينات', en: 'Proteins' }, status: 'allowed', ar: 'الكبدة البقري', en: 'Beef Liver' },
+            { cat: { ar: 'البروتينات', en: 'Proteins' }, status: 'allowed', ar: 'الحمام والسمان والأرانب', en: 'Pigeon, Quail & Rabbit' },
+            { cat: { ar: 'البروتينات', en: 'Proteins' }, status: 'forbidden', ar: 'الفراخ / الدجاج', en: 'Chicken' },
+            { cat: { ar: 'البروتينات', en: 'Proteins' }, status: 'forbidden', ar: 'البيض بجميع أشكاله', en: 'Eggs' },
+            { cat: { ar: 'البروتينات', en: 'Proteins' }, status: 'forbidden', ar: 'البط والإوز والرومي', en: 'Duck, Goose & Turkey' },
+            { cat: { ar: 'الأسماك', en: 'Seafood' }, status: 'allowed', ar: 'الأسماك البحرية والجمبري البحري الصيد الحر', en: 'Wild Sea Fish & Wild Shrimp' },
+            { cat: { ar: 'الأسماك', en: 'Seafood' }, status: 'forbidden', ar: 'سمك المزارع (البلطي والبوري)', en: 'Farmed Fish (Tilapia & Mullet)' },
+            { cat: { ar: 'الأجبان والدهون', en: 'Cheeses & Fats' }, status: 'allowed', ar: 'الأجبان المعتقة (جودا، فلمنك، شيدر، كشكفال)', en: 'Aged Cheeses (Gouda, Edam, Cheddar, Kashkaval)' },
+            { cat: { ar: 'الأجبان والدهون', en: 'Cheeses & Fats' }, status: 'allowed', ar: 'السمن البلدي، الزبدة الطبيعية، زيت الزيتون، كريمة الطهي', en: 'Ghee, Butter, Olive Oil & Cooking Cream' },
+            { cat: { ar: 'الأجبان والدهون', en: 'Cheeses & Fats' }, status: 'forbidden', ar: 'اللبن الحليب، الزبادي، الجبن القريش', en: 'Milk, Yogurt & Cottage Cheese' },
+            { cat: { ar: 'النشويات', en: 'Carbs' }, status: 'allowed', ar: 'الأرز الأبيض، البطاطس، البطاطا، التوست الأبيض', en: 'White Rice, Potatoes, Sweet Potato, White Toast' },
+            { cat: { ar: 'النشويات', en: 'Carbs' }, status: 'forbidden', ar: 'القمح، الدقيق الأبيض، المكرونة العادية', en: 'Wheat, White Flour & Regular Pasta' },
+            { cat: { ar: 'الفواكه', en: 'Fruits' }, status: 'allowed', ar: 'الموز، المانجو، التمر، التين', en: 'Banana, Mango, Dates & Figs' },
+            { cat: { ar: 'الخضروات والبقوليات', en: 'Veggies & Legumes' }, status: 'forbidden', ar: 'الطماطم، البصل، الثوم', en: 'Tomatoes, Onions & Garlic' },
+            { cat: { ar: 'الخضروات والبقوليات', en: 'Veggies & Legumes' }, status: 'forbidden', ar: 'البقوليات (فول، عدس، حمص، لوبيا)', en: 'Legumes (Fava, Lentils, Chickpeas, Beans)' },
+            { cat: { ar: 'الخضروات والبقوليات', en: 'Veggies & Legumes' }, status: 'forbidden', ar: 'الورقيات (جرجير، سبانخ، ملوخية، خس)', en: 'Leafy Greens (Arugula, Spinach, Molokhia, Lettuce)' }
+        ];
+
+        // 8. APP STATE
+        let state = {
+            lang: 'ar',
+            view: 'home',
+            goal: 'loss',
+            selectedIngredients: ['rice', 'potato', 'minced_beef'],
+            favorites: [],
+            favFilterOnly: false,
+            guideFilter: 'all',
+            authMode: 'login',
+            carouselIndex: 0,
+            activeModalMealId: null
+        };
+        let carouselTimer = null;
+
+        // Cloud callbacks
+        window.appApplyCloudPrefs = (data) => {
+            if (Array.isArray(data.favorites)) state.favorites = data.favorites;
+            if (Array.isArray(data.pantry)) state.selectedIngredients = data.pantry;
+            if (data.goal) state.goal = data.goal;
+            renderAll();
+        };
+
+        window.appRefreshAuthUI = (user) => {
+            const t = I18N[state.lang];
+            const loggedIn = user && !user.isAnonymous;
+            document.getElementById('headerAuthText').textContent = loggedIn ? t.authAccount : t.authLogin;
+            document.getElementById('accountLoggedOut').classList.toggle('hidden', loggedIn);
+            document.getElementById('accountLoggedIn').classList.toggle('hidden', !loggedIn);
+            if (loggedIn) {
+                document.getElementById('profileEmail').textContent = user.email || '';
+                document.getElementById('statFavVal').textContent = state.favorites.length;
+                document.getElementById('statPantryVal').textContent = state.selectedIngredients.length;
+            }
+        };
+
+        function syncCloud() {
+            window.firebaseAuthActions?.sync({
+                favorites: state.favorites,
+                pantry: state.selectedIngredients,
+                goal: state.goal
+            });
+        }
+
+        function sanitize(str) { return String(str || '').replace(/[<>]/g, '').trim(); }
+        function normalize(str) {
+            return sanitize(str).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+        }
+
+        function checkForbiddenExact(raw) {
+            const norm = normalize(raw);
+            if (!norm) return null;
+            const tokens = norm.split(/[\s,،.\-/]+/).filter(Boolean);
+            for (const rule of FORBIDDEN_RULES) {
+                for (const kw of rule.keywords) {
+                    const nkw = normalize(kw);
+                    if (nkw.includes(' ')) {
+                        if (norm.includes(nkw)) return rule;
+                    } else if (norm === nkw || tokens.includes(nkw)) {
+                        return rule;
+                    }
+                }
+            }
+            return null;
+        }
+
+        function findAllowedByText(raw) {
+            const norm = normalize(raw);
+            for (const item of ALLOWED_INGREDIENTS) {
+                if (norm === normalize(item.ar) || norm === normalize(item.en)) return item;
+                for (const al of item.aliases) if (norm === normalize(al)) return item;
+            }
+            return null;
+        }
+
+        // 9. CAROUSEL LOGIC
+        function renderCarousel() {
+            const featured = MEALS_DB.slice(0, 4);
+            document.getElementById('carouselSlidesContainer').innerHTML = featured.map((meal, idx) => `
+                <div class="carousel-slide ${idx === state.carouselIndex ? 'active' : ''}">
+                    <img src="${meal.image}" alt="${meal.title[state.lang]}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/1200x500/111111/EAB308?text=Tayyibat'">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
+                    <div class="absolute bottom-8 start-6 end-16 sm:bottom-12 sm:start-12 max-w-xl">
+                        <span class="inline-block px-3 py-1 rounded-md bg-mustard text-charcoal text-xs font-extrabold mb-3">${I18N[state.lang].homeBadge}</span>
+                        <h2 class="text-2xl sm:text-4xl font-black text-white leading-tight mb-4">${meal.title[state.lang]}</h2>
+                        <button onclick="openDishModal('${meal.id}')" class="px-6 py-3 bg-white hover:bg-mustard text-charcoal text-xs sm:text-sm font-extrabold rounded-xl transition">${I18N[state.lang].viewRecipe}</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('carouselDots').innerHTML = featured.map((_, idx) => `
+                <button onclick="goToSlide(${idx})" class="h-2 rounded-full transition-all ${idx === state.carouselIndex ? 'w-7 bg-mustard' : 'w-2 bg-white/50'}" aria-label="Slide ${idx + 1}"></button>
+            `).join('');
+        }
+        function carouselNext() { state.carouselIndex = (state.carouselIndex + 1) % 4; renderCarousel(); }
+        function carouselPrev() { state.carouselIndex = (state.carouselIndex + 3) % 4; renderCarousel(); }
+        function goToSlide(idx) { state.carouselIndex = idx; renderCarousel(); }
+        function startCarouselAuto() {
+            stopCarouselAuto();
+            carouselTimer = setInterval(carouselNext, 5000);
+        }
+        function stopCarouselAuto() { if (carouselTimer) clearInterval(carouselTimer); }
+
+        // 10. TRANSLATIONS & NAV
+        function toggleLanguage() {
+            state.lang = state.lang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = state.lang;
+            document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+            applyTranslations();
+            renderAll();
+        }
+
+        function applyTranslations() {
+            const t = I18N[state.lang];
+            document.getElementById('logoLetter').textContent = t.logoLetter;
+            document.getElementById('logoBrand').textContent = t.logoBrand;
+            document.getElementById('logoSub').textContent = t.logoSub;
+            document.getElementById('langToggleBtn').textContent = t.langBtn;
+            document.getElementById('footerBrand').textContent = t.logoBrand;
+            document.getElementById('footerNote').textContent = t.footerNote;
+
+            ['home', 'finder', 'goals', 'guide', 'account'].forEach(v => {
+                document.getElementById(`nav-${v}`).textContent = t.nav[v];
+                document.querySelector(`#bnav-${v} span`).textContent = t.nav[v];
+            });
+
+            document.getElementById('homeBadge').textContent = t.homeBadge;
+            document.getElementById('homeTitle').textContent = t.homeTitle;
+            document.getElementById('homeSubtitle').textContent = t.homeSubtitle;
+            document.getElementById('homeCtaPrimary').textContent = t.homeCtaPrimary;
+            document.getElementById('homeCtaSecondary').textContent = t.homeCtaSecondary;
+            document.getElementById('marqueeHeading').textContent = t.marqueeHeading;
+            document.getElementById('marqueeLink').textContent = t.marqueeLink;
+            document.getElementById('pillarsEyebrow').textContent = t.pillarsEyebrow;
+            document.getElementById('pillarsTitle').textContent = t.pillarsTitle;
+            document.getElementById('noticeTitle').textContent = t.noticeTitle;
+            document.getElementById('noticeDesc').textContent = t.noticeDesc;
+            document.getElementById('noticeBtn').textContent = t.noticeBtn;
+
+            document.getElementById('finderEyebrow').textContent = t.finderEyebrow;
+            document.getElementById('finderTitle').textContent = t.finderTitle;
+            document.getElementById('finderSub').textContent = t.finderSub;
+            document.getElementById('goalBtn-loss').textContent = t.goalLoss;
+            document.getElementById('goalBtn-gain').textContent = t.goalGain;
+            document.getElementById('goalBtn-height').textContent = t.goalHeight;
+            document.getElementById('goalBtn-balance').textContent = t.goalBalance;
+            document.getElementById('ingredientInput').placeholder = t.inputPlaceholder;
+            document.getElementById('addIngredientBtn').textContent = t.addBtn;
+            document.getElementById('quickAllowedLabel').textContent = t.quickAllowedLabel;
+            document.getElementById('quickForbiddenLabel').textContent = t.quickForbiddenLabel;
+            document.getElementById('selectedLabel').textContent = t.selectedLabel;
+            document.getElementById('clearAllBtn').textContent = t.clearAll;
+            document.getElementById('goalBannerEyebrow').textContent = t.goalBannerEyebrow;
+            document.getElementById('mealsSectionTitle').textContent = t.mealsSectionTitle;
+            document.getElementById('mealsSortNote').textContent = t.mealsSortNote;
+            document.getElementById('favFilterBtn').textContent = state.favFilterOnly ? t.allMealsBtn : t.favOnlyBtn;
+
+            document.getElementById('goalsEyebrow').textContent = t.goalsEyebrow;
+            document.getElementById('goalsTitle').textContent = t.goalsTitle;
+            document.getElementById('goalsSub').textContent = t.goalsSub;
+
+            document.getElementById('guideEyebrow').textContent = t.guideEyebrow;
+            document.getElementById('guideTitle').textContent = t.guideTitle;
+            document.getElementById('guideSub').textContent = t.guideSub;
+            document.getElementById('guideSearchInput').placeholder = t.guideSearchPlaceholder;
+            document.getElementById('gf-all').textContent = t.gfAll;
+            document.getElementById('gf-allowed').textContent = t.gfAllowed;
+            document.getElementById('gf-forbidden').textContent = t.gfForbidden;
+
+            document.getElementById('authTitle').textContent = t.authTitle;
+            document.getElementById('authSub').textContent = t.authSub;
+            document.getElementById('authTabLogin').textContent = t.authTabLogin;
+            document.getElementById('authTabSignup').textContent = t.authTabSignup;
+            document.getElementById('authEmailLabel').textContent = t.authEmailLabel;
+            document.getElementById('authPasswordLabel').textContent = t.authPasswordLabel;
+            document.getElementById('authSubmitBtn').textContent = state.authMode === 'login' ? t.authSubmitLogin : t.authSubmitSignup;
+            document.getElementById('profileTitle').textContent = t.profileTitle;
+            document.getElementById('profileSyncStatus').textContent = t.profileSyncStatus;
+            document.getElementById('statFavLabel').textContent = t.statFavLabel;
+            document.getElementById('statPantryLabel').textContent = t.statPantryLabel;
+            document.getElementById('logoutBtn').textContent = t.logoutBtn;
+
+            const user = window.firebaseAuthActions?.getCurrentUser();
+            document.getElementById('headerAuthText').textContent = (user && !user.isAnonymous) ? t.authAccount : t.authLogin;
+        }
+
+        function switchView(viewName) {
+            state.view = viewName;
+            ['home', 'finder', 'goals', 'guide', 'account'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('active', v === viewName);
+                const active = v === viewName;
+                document.getElementById(`nav-${v}`).className = `px-4 py-2 rounded-lg text-xs font-extrabold transition ${active ? 'bg-mustard text-charcoal' : 'text-neutral-300 hover:text-white'}`;
+                document.getElementById(`bnav-${v}`).className = `flex flex-col items-center gap-1 px-2 py-1 rounded-lg transition ${active ? 'text-mustard' : 'text-neutral-400'}`;
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 11. RENDERING FUNCTIONS
+        function renderMarquee() {
+            const list = [...MEALS_DB.slice(0, 10), ...MEALS_DB.slice(0, 10)];
+            document.getElementById('marqueeTrack').innerHTML = list.map(m => `
+                <article onclick="openDishModal('${m.id}')" class="w-56 sm:w-64 shrink-0 bg-cream rounded-2xl border border-borderWarm overflow-hidden cursor-pointer hover:border-mustard transition">
+                    <div class="h-36 bg-neutral-200 overflow-hidden">
+                        <img src="${m.image}" alt="${m.title[state.lang]}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/500x320/111111/EAB308?text=Tayyibat'">
+                    </div>
+                    <div class="p-3.5">
+                        <h3 class="text-xs sm:text-sm font-black text-charcoal line-clamp-1">${m.title[state.lang]}</h3>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function renderPillars() {
+            document.getElementById('pillarsGrid').innerHTML = PILLARS.map(p => `
+                <div class="bg-white p-5 rounded-2xl border border-borderWarm">
+                    <span class="text-xs font-black text-mustardDark">${p.n}</span>
+                    <h3 class="text-sm font-black text-charcoal mt-1.5 mb-1">${p[state.lang][0]}</h3>
+                    <p class="text-xs text-neutral-600 leading-relaxed">${p[state.lang][1]}</p>
+                </div>
+            `).join('');
+        }
+
+        function setGoal(goal) {
+            state.goal = goal;
+            const t = I18N[state.lang];
+            ['loss', 'gain', 'height', 'balance'].forEach(g => {
+                document.getElementById(`goalBtn-${g}`).className = `flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-extrabold transition ${g === goal ? 'bg-mustard text-charcoal' : 'text-neutral-300 hover:text-white'}`;
+            });
+            const titles = { loss: t.goalLoss, gain: t.goalGain, height: t.goalHeight, balance: t.goalBalance };
+            const descs = {
+                ar: {
+                    loss: 'صيام متقطع مع 1-2 وجبة مشبعة عند الجوع الحقيقي فقط وبدون أكل بين الوجبات.',
+                    gain: 'زيادة النشويات المسموحة (أرز، بطاطس، توست أبيض) والأجبان المعتقة والسمن البلدي والفواكه الحلوة المسموحة.',
+                    height: 'أولوية البروتين الحيواني والكبدة والأسماك البحرية والأجبان المعتقة مع النوم العميق المبكر.',
+                    balance: 'وجبات متنوعة مريحة للهضم تلتزم تماماً بمسموحات نظام الطيبات.'
+                },
+                en: {
+                    loss: 'Intermittent fasting with 1-2 satiating meals only when truly hungry, zero snacking.',
+                    gain: 'Increase allowed carbs (rice, potatoes, white toast), aged cheeses, ghee, and sweet fruits.',
+                    height: 'Prioritize red meat, liver, wild sea fish, aged cheeses, and early deep sleep.',
+                    balance: 'Varied, easy-to-digest meals strictly aligned with Tayyibat.'
+                }
+            };
+            document.getElementById('goalBannerTitle').textContent = titles[goal];
+            document.getElementById('goalBannerDesc').textContent = descs[state.lang][goal];
+            syncCloud();
+            renderMeals();
+        }
+
+        function showValidationAlert(isAllowed, title, desc) {
+            const box = document.getElementById('validationAlert');
+            box.className = `mt-4 p-4 rounded-xl border border-s-4 flex items-start justify-between gap-4 ${isAllowed ? 'bg-successBg border-emerald-300 border-s-success text-success' : 'bg-dangerBg border-red-300 border-s-danger text-danger'}`;
+            document.getElementById('validationAlertTitle').textContent = title;
+            document.getElementById('validationAlertDesc').textContent = desc;
+            box.classList.remove('hidden');
+        }
+        function hideValidationAlert() { document.getElementById('validationAlert').classList.add('hidden'); }
+
+        function handleIngredientSubmit(raw) {
+            const cleaned = sanitize(raw);
+            if (!cleaned) return;
+            const t = I18N[state.lang];
+
+            const forbidden = checkForbiddenExact(cleaned);
+            if (forbidden) {
+                showValidationAlert(false, `${t.forbiddenBadge}: ${forbidden.title[state.lang]}`, forbidden.reason[state.lang]);
+                return;
+            }
+
+            const allowed = findAllowedByText(cleaned);
+            if (allowed) {
+                if (!state.selectedIngredients.includes(allowed.id)) {
+                    state.selectedIngredients.push(allowed.id);
+                    syncCloud();
+                }
+                showValidationAlert(true, `${t.allowedBadge}: ${allowed[state.lang]}`, state.lang === 'ar' ? 'تمت إضافته إلى قائمتك.' : 'Added to your pantry.');
+                document.getElementById('ingredientInput').value = '';
+                renderQuickChips(); renderActiveTags(); renderMeals();
+                return;
+            }
+
+            showValidationAlert(true, cleaned, state.lang === 'ar' ? 'تحقق من وجوده في الدليل قبل الاستخدام.' : 'Please verify in the Guide before using.');
+            document.getElementById('ingredientInput').value = '';
+        }
+
+        function addAllowedById(id) {
+            const item = ALLOWED_INGREDIENTS.find(a => a.id === id);
+            if (!item) return;
+            if (!state.selectedIngredients.includes(id)) {
+                state.selectedIngredients.push(id);
+                syncCloud();
+            }
+            showValidationAlert(true, `${I18N[state.lang].allowedBadge}: ${item[state.lang]}`, state.lang === 'ar' ? 'تمت إضافته لترتيب الوجبات.' : 'Added to rank meals.');
+            renderQuickChips(); renderActiveTags(); renderMeals();
+        }
+        function removeIngredient(id) {
+            state.selectedIngredients = state.selectedIngredients.filter(i => i !== id);
+            syncCloud();
+            renderQuickChips(); renderActiveTags(); renderMeals();
+        }
+        function clearAllIngredients() {
+            state.selectedIngredients = [];
+            hideValidationAlert();
+            syncCloud();
+            renderQuickChips(); renderActiveTags(); renderMeals();
+        }
+
+        function renderQuickChips() {
+            document.getElementById('quickAllowedChips').innerHTML = ALLOWED_INGREDIENTS.map(item => {
+                const sel = state.selectedIngredients.includes(item.id);
+                return sel
+                    ? `<button disabled class="px-3 py-1.5 text-xs font-bold rounded-lg bg-neutral-200 text-neutral-500 cursor-default">${item[state.lang]}</button>`
+                    : `<button onclick="addAllowedById('${item.id}')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-cream text-charcoal border border-borderWarm hover:border-charcoal transition">${item[state.lang]} +</button>`;
+            }).join('');
+
+            document.getElementById('quickForbiddenChips').innerHTML = FORBIDDEN_TEST_CHIPS.map(c => `
+                <button onclick="handleIngredientSubmit('${c[state.lang]}')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-dangerBg text-danger border border-red-200 hover:border-danger transition">${c[state.lang]}</button>
+            `).join('');
+        }
+
+        function renderActiveTags() {
+            const box = document.getElementById('activeTagsContainer');
+            document.getElementById('selectedCount').textContent = state.selectedIngredients.length;
+            document.getElementById('clearAllBtn').classList.toggle('hidden', state.selectedIngredients.length === 0);
+            if (state.selectedIngredients.length === 0) {
+                box.innerHTML = `<p class="text-xs text-neutral-400">${I18N[state.lang].noSelectionHint}</p>`;
+                return;
+            }
+            box.innerHTML = state.selectedIngredients.map(id => {
+                const item = ALLOWED_INGREDIENTS.find(a => a.id === id);
+                return item ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-charcoal text-white text-xs font-bold"><span>${item[state.lang]}</span><button onclick="removeIngredient('${id}')" class="text-mustard hover:text-white">×</button></span>` : '';
+            }).join('');
+        }
+
+        function toggleFavoritesFilter() {
+            state.favFilterOnly = !state.favFilterOnly;
+            document.getElementById('favFilterBtn').textContent = state.favFilterOnly ? I18N[state.lang].allMealsBtn : I18N[state.lang].favOnlyBtn;
+            renderMeals();
+        }
+
+        // STRICT DESCENDING RANKING BY MATCH RATIO (3/3 = 1.0 BEFORE 2/3 = 0.66 BEFORE 1/3 = 0.33)
+        function renderMeals() {
+            const t = I18N[state.lang];
+            let list = MEALS_DB.map(meal => {
+                const matched = meal.ingredients.filter(id => state.selectedIngredients.includes(id));
+                const missing = meal.ingredients.filter(id => !state.selectedIngredients.includes(id));
+                const total = meal.ingredients.length;
+                const ratio = total > 0 ? matched.length / total : 0;
+                return { ...meal, matched, missing, total, ratio };
+            });
+
+            list.sort((a, b) => {
+                if (b.ratio !== a.ratio) return b.ratio - a.ratio;
+                return b.matched.length - a.matched.length;
+            });
+
+            if (state.favFilterOnly) {
+                list = list.filter(m => state.favorites.includes(m.id));
+            }
+
+            document.getElementById('mealsCountBadge').textContent = `${list.length} ${t.mealsCountSuffix}`;
+            const grid = document.getElementById('mealsGrid');
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white border border-borderWarm rounded-2xl p-10 text-center text-sm font-bold text-neutral-500">${state.lang === 'ar' ? 'لا توجد وصفات في المفضلة بعد.' : 'No favorite recipes saved yet.'}</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(meal => {
+                const isFav = state.favorites.includes(meal.id);
+                const isFullMatch = meal.matched.length === meal.total;
+                const missingNames = meal.missing.map(id => ALLOWED_INGREDIENTS.find(a => a.id === id)?.[state.lang] || id).join(', ');
+                return `
+                    <article onclick="openDishModal('${meal.id}')" class="group bg-white rounded-2xl border ${isFullMatch ? 'border-mustard' : 'border-borderWarm'} overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col">
+                        <div class="relative h-44 bg-neutral-200 overflow-hidden">
+                            <img src="${meal.image}" alt="${meal.title[state.lang]}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://placehold.co/600x400/111111/EAB308?text=Tayyibat'">
+                            <span class="absolute top-3 start-3 px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${isFullMatch ? 'bg-mustard text-charcoal' : 'bg-charcoal/90 text-white'}">
+                                ${t.availableRatio(meal.matched.length, meal.total)}
+                            </span>
+                            ${isFav ? `<span class="absolute top-3 end-3 px-2 py-1 rounded-lg text-[10px] font-extrabold bg-white text-charcoal">${t.savedFav}</span>` : ''}
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-black text-charcoal group-hover:text-mustardDark transition">${meal.title[state.lang]}</h3>
+                                <p class="text-xs text-neutral-500 mt-1.5">
+                                    ${meal.missing.length > 0 ? `<strong class="text-charcoal">${t.missingLabel}</strong> ${missingNames}` : `<strong class="text-success">${t.allAvailableText}</strong>`}
+                                </p>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-borderWarm flex items-center justify-between text-xs font-extrabold text-charcoal">
+                                <span>${t.viewRecipe}</span>
+                                <span class="text-mustardDark">→</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderGoals() {
+            document.getElementById('goalsCardsGrid').innerHTML = GOALS_CARDS.map(card => `
+                <div class="bg-white rounded-2xl border border-borderWarm overflow-hidden shadow-sm flex flex-col">
+                    <div class="h-48 bg-neutral-200 overflow-hidden">
+                        <img src="${card.image}" alt="${card.title[state.lang]}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400/111111/EAB308?text=Goal'">
+                    </div>
+                    <div class="p-6 flex-1">
+                        <h3 class="text-lg font-black text-charcoal mb-4">${card.title[state.lang]}</h3>
+                        <ul class="space-y-2.5 text-sm text-neutral-700 font-medium leading-relaxed">
+                            ${card.points[state.lang].map(p => `<li class="flex items-start gap-2.5"><span class="w-2 h-2 rounded-full bg-mustard shrink-0 mt-2"></span><span>${p}</span></li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setGuideFilter(filter) {
+            state.guideFilter = filter;
+            ['all', 'allowed', 'forbidden'].forEach(f => {
+                document.getElementById(`gf-${f}`).className = f === filter
+                    ? 'px-4 py-2 rounded-lg text-xs font-extrabold transition bg-charcoal text-mustard'
+                    : 'px-4 py-2 rounded-lg text-xs font-extrabold transition bg-white border border-borderWarm text-charcoal';
+            });
+            renderGuide();
+        }
+
+        function renderGuide() {
+            const q = normalize(document.getElementById('guideSearchInput').value || '');
+            const t = I18N[state.lang];
+            const filtered = GUIDE_ITEMS.filter(item => {
+                if (state.guideFilter !== 'all' && item.status !== state.guideFilter) return false;
+                if (!q) return true;
+                return normalize(item.ar).includes(q) || normalize(item.en).includes(q) || normalize(item.cat[state.lang]).includes(q);
+            });
+            document.getElementById('guideContainer').innerHTML = filtered.map(item => `
+                <div class="bg-white rounded-xl border border-borderWarm p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-bold text-neutral-400 block">${item.cat[state.lang]}</span>
+                        <h3 class="text-xs sm:text-sm font-black text-charcoal mt-0.5">${item[state.lang]}</h3>
+                    </div>
+                    <span class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${item.status === 'allowed' ? 'bg-successBg text-success' : 'bg-dangerBg text-danger'}">
+                        ${item.status === 'allowed' ? t.gfAllowed : t.gfForbidden}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // 12. DISH MODAL
+        function openDishModal(id) {
+            const meal = MEALS_DB.find(m => m.id === id);
+            if (!meal) return;
+            state.activeModalMealId = id;
+            const t = I18N[state.lang];
+            const matchedCount = meal.ingredients.filter(i => state.selectedIngredients.includes(i)).length;
+
+            document.getElementById('modalImage').src = meal.image;
+            document.getElementById('modalTitle').textContent = meal.title[state.lang];
+            document.getElementById('modalMatchBadge').textContent = t.availableRatio(matchedCount, meal.ingredients.length);
+            document.getElementById('modalGoalTitle').textContent = t.modalGoalHeading;
+            document.getElementById('modalGoalAdvice').textContent = meal.advice[state.goal][state.lang];
+            document.getElementById('modalIngredientsHeading').textContent = t.modalIngredientsHeading;
+            document.getElementById('modalUpgradeHeading').textContent = t.modalUpgradeHeading;
+            document.getElementById('modalUpgradeText').textContent = meal.upgrade[state.lang];
+            document.getElementById('modalStepsHeading').textContent = t.modalStepsHeading;
+            document.getElementById('modalFavBtn').textContent = state.favorites.includes(id) ? t.savedFav : t.saveFav;
+
+            document.getElementById('modalIngredientsList').innerHTML = meal.ingredients.map(ingId => {
+                const ing = ALLOWED_INGREDIENTS.find(a => a.id === ingId);
+                const hasIt = state.selectedIngredients.includes(ingId);
+                return `<div class="flex items-center gap-2.5 p-2.5 rounded-xl border ${hasIt ? 'bg-cream border-borderWarm' : 'bg-amber-50 border-mustard/50'}"><span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-black ${hasIt ? 'bg-charcoal text-mustard' : 'bg-mustard text-charcoal'}">${hasIt ? '✓' : '+'}</span><span class="text-sm font-bold text-charcoal">${ing ? ing[state.lang] : ingId}</span></div>`;
+            }).join('');
+
+            document.getElementById('modalStepsList').innerHTML = meal.steps[state.lang].map((step, i) => `
+                <li class="flex items-start gap-3"><span class="w-6 h-6 rounded-md bg-charcoal text-mustard text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span><p class="text-sm text-neutral-700 leading-relaxed font-medium">${step}</p></li>
+            `).join('');
+
+            document.getElementById('dishModal').classList.remove('modal-hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeDishModal() {
+            document.getElementById('dishModal').classList.add('modal-hidden');
+            document.body.style.overflow = '';
+        }
+        function closeModalOnBackdrop(e, id) {
+            if (e.target.id === id) closeDishModal();
+        }
+        function toggleFavoriteCurrent() {
+            const id = state.activeModalMealId;
+            if (!id) return;
+            state.favorites = state.favorites.includes(id) ? state.favorites.filter(f => f !== id) : [...state.favorites, id];
+            document.getElementById('modalFavBtn').textContent = state.favorites.includes(id) ? I18N[state.lang].savedFav : I18N[state.lang].saveFav;
+            syncCloud();
+            renderMeals();
+        }
+
+        // 13. AUTH LOGIC
+        function setAuthMode(mode) {
+            state.authMode = mode;
+            const t = I18N[state.lang];
+            document.getElementById('authTabLogin').className = `flex-1 py-2.5 rounded-lg text-xs font-extrabold transition ${mode === 'login' ? 'bg-charcoal text-mustard' : 'text-neutral-600'}`;
+            document.getElementById('authTabSignup').className = `flex-1 py-2.5 rounded-lg text-xs font-extrabold transition ${mode === 'signup' ? 'bg-charcoal text-mustard' : 'text-neutral-600'}`;
+            document.getElementById('authSubmitBtn').textContent = mode === 'login' ? t.authSubmitLogin : t.authSubmitSignup;
+        }
+        function updatePasswordStrength(pwd) {
+            const bar = document.getElementById('pwdStrengthBar');
+            const text = document.getElementById('pwdStrengthText');
+            const t = I18N[state.lang];
+            let s = 0;
+            if (pwd.length >= 6) s++;
+            if (/[A-Z]/.test(pwd) && /[0-9]/.test(pwd)) s++;
+            if (pwd.length >= 10 && /[^A-Za-z0-9]/.test(pwd)) s++;
+            if (!pwd) { bar.style.width = '0%'; text.textContent = ''; return; }
+            if (s <= 1) { bar.style.width = '33%'; bar.className = 'h-full bg-red-600'; text.textContent = t.pwdWeak; }
+            else if (s === 2) { bar.style.width = '66%'; bar.className = 'h-full bg-amber-500'; text.textContent = t.pwdMed; }
+            else { bar.style.width = '100%'; bar.className = 'h-full bg-emerald-600'; text.textContent = t.pwdStrong; }
+        }
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = sanitize(document.getElementById('authEmail').value);
+            const pwd = document.getElementById('authPassword').value;
+            const msg = document.getElementById('authMessage');
+            msg.classList.remove('hidden');
+            try {
+                if (state.authMode === 'login') await window.firebaseAuthActions.login(email, pwd);
+                else await window.firebaseAuthActions.signup(email, pwd);
+                msg.className = 'text-xs font-bold p-3 rounded-lg bg-successBg text-success';
+                msg.textContent = state.lang === 'ar' ? 'تم تسجيل الدخول بنجاح.' : 'Signed in successfully.';
+            } catch {
+                msg.className = 'text-xs font-bold p-3 rounded-lg bg-dangerBg text-danger';
+                msg.textContent = state.lang === 'ar' ? 'تعذر إتمام العملية. تحقق من البريد وكلمة المرور.' : 'Check your email and password (min 6 characters).';
+            }
+        }
+        async function handleLogout() { await window.firebaseAuthActions?.logout(); }
+
+        function renderAll() {
+            renderCarousel();
+            renderMarquee();
+            renderPillars();
+            setGoal(state.goal);
+            renderQuickChips();
+            renderActiveTags();
+            renderMeals();
+            renderGoals();
+            setGuideFilter(state.guideFilter);
+        }
+
+        document.getElementById('ingredientForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleIngredientSubmit(document.getElementById('ingredientInput').value);
+        });
+        document.getElementById('heroCarousel').addEventListener('mouseenter', stopCarouselAuto);
+        document.getElementById('heroCarousel').addEventListener('mouseleave', startCarouselAuto);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDishModal(); });
+
+        window.onload = function () {
+            applyTranslations();
+            switchView('home');
+            setAuthMode('login');
+            renderAll();
+            startCarouselAuto();
+        };
+    </script>
+</body>
+</html>
+```
